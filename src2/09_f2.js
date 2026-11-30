@@ -291,6 +291,10 @@ function drawField(now){
   if(m.kind==='world'){
     if(S.ship&&S.ship.map===S.map&&!onShip()) ctx.drawImage(SHIP_ART,S.ship.x*TS-camX,S.ship.y*TS-camY+(fr?1:0));
     if(S.air&&S.air.map===S.map&&!onAir()) ctx.drawImage(AIR_ART,S.air.x*TS-camX,S.air.y*TS-camY-2+(fr?1:0));
+    // ゆうれいせん：よるは すきとおった ふね、 ひるは きり（ばしょの めじるし）
+    const gs=m.ghostShip; if(gs){const gx=gs.x*TS-camX, gy=gs.y*TS-camY;
+      if(isNight()||S.flags.boss_gship){}   // よるの すがたは よるの くらさの うえに えがく（したの ほう）
+      else {ctx.fillStyle='rgba(230,235,245,.35)'; for(let i=0;i<4;i++){const ox=Math.sin(now/900+i*1.7)*5; ctx.fillRect(gx+2+i*3+ox,gy+3+i*2,8,3);}}}
   }
   const walk=Math.floor(now/260)%2;
   const actors=npcs.map(n=>{const kk=n.moving?n.t:1; return {y:n.fy+(n.y-n.fy)*kk,x:n.fx+(n.x-n.fx)*kk,n,z:0};});
@@ -314,10 +318,18 @@ function drawField(now){
   // よる・くらやみ
   if(!m.interior&&isNight()){ctx.fillStyle=m.town?'rgba(10,20,70,.38)':'rgba(10,20,70,.5)'; ctx.fillRect(0,0,SW,SH);
     if(m.town) for(const mk of (m.lamps||[])) {}}
+  // ゆうれいせん（よる）：くらやみの なかで あおじろく ひかる
+  if(m.ghostShip&&(isNight()||S.flags.boss_gship)){const gs=m.ghostShip, gx=gs.x*TS-camX, gy=gs.y*TS-camY;
+    if(!GHOST_ART) GHOST_ART=art(["......k.........","......kk........","......kwk.......","......kw.w......","......kww.k.....","......k.ww.k....",
+      "......kw.ww.k...","......kkkkkkkk..","......k.........",".kkkkkkkkkkkkkk.",".kooooooooooook.","..kooooooooook..","...kkkkkkkkkk...","................","................","................"],{k:'#0a2a22',w:'#c8ffe8',o:'#3a5a50'});
+    const g=ctx.createRadialGradient(gx+8,gy+8,2,gx+8,gy+8,22); g.addColorStop(0,'rgba(160,255,220,.45)'); g.addColorStop(1,'rgba(160,255,220,0)');
+    ctx.fillStyle=g; ctx.fillRect(gx-16,gy-16,48,48);
+    ctx.save(); ctx.globalAlpha=.7+.25*Math.sin(now/350); ctx.drawImage(GHOST_ART,gx,gy+(fr?1:0)); ctx.restore();}
   if(m.dark){
     const rad=m.dark===2&&!lantern?26:lantern?120:110;
     const g=ctx.createRadialGradient(SW/2,SH/2,Math.max(8,rad-90),SW/2,SH/2,rad); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(0,0,0,${m.dark===2&&!lantern?.97:.72})`);
     ctx.fillStyle=g; ctx.fillRect(0,0,SW,SH);
   }
 }
+let GHOST_ART=null;
 const ANIM_T=new Set(['~','=','%','L','B','噴','暖','炉','桟']);

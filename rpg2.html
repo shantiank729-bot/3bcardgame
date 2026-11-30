@@ -2157,6 +2157,10 @@ function drawField(now){
   if(m.kind==='world'){
     if(S.ship&&S.ship.map===S.map&&!onShip()) ctx.drawImage(SHIP_ART,S.ship.x*TS-camX,S.ship.y*TS-camY+(fr?1:0));
     if(S.air&&S.air.map===S.map&&!onAir()) ctx.drawImage(AIR_ART,S.air.x*TS-camX,S.air.y*TS-camY-2+(fr?1:0));
+    // ゆうれいせん：よるは すきとおった ふね、 ひるは きり（ばしょの めじるし）
+    const gs=m.ghostShip; if(gs){const gx=gs.x*TS-camX, gy=gs.y*TS-camY;
+      if(isNight()||S.flags.boss_gship){}   // よるの すがたは よるの くらさの うえに えがく（したの ほう）
+      else {ctx.fillStyle='rgba(230,235,245,.35)'; for(let i=0;i<4;i++){const ox=Math.sin(now/900+i*1.7)*5; ctx.fillRect(gx+2+i*3+ox,gy+3+i*2,8,3);}}}
   }
   const walk=Math.floor(now/260)%2;
   const actors=npcs.map(n=>{const kk=n.moving?n.t:1; return {y:n.fy+(n.y-n.fy)*kk,x:n.fx+(n.x-n.fx)*kk,n,z:0};});
@@ -2180,12 +2184,20 @@ function drawField(now){
   // よる・くらやみ
   if(!m.interior&&isNight()){ctx.fillStyle=m.town?'rgba(10,20,70,.38)':'rgba(10,20,70,.5)'; ctx.fillRect(0,0,SW,SH);
     if(m.town) for(const mk of (m.lamps||[])) {}}
+  // ゆうれいせん（よる）：くらやみの なかで あおじろく ひかる
+  if(m.ghostShip&&(isNight()||S.flags.boss_gship)){const gs=m.ghostShip, gx=gs.x*TS-camX, gy=gs.y*TS-camY;
+    if(!GHOST_ART) GHOST_ART=art(["......k.........","......kk........","......kwk.......","......kw.w......","......kww.k.....","......k.ww.k....",
+      "......kw.ww.k...","......kkkkkkkk..","......k.........",".kkkkkkkkkkkkkk.",".kooooooooooook.","..kooooooooook..","...kkkkkkkkkk...","................","................","................"],{k:'#0a2a22',w:'#c8ffe8',o:'#3a5a50'});
+    const g=ctx.createRadialGradient(gx+8,gy+8,2,gx+8,gy+8,22); g.addColorStop(0,'rgba(160,255,220,.45)'); g.addColorStop(1,'rgba(160,255,220,0)');
+    ctx.fillStyle=g; ctx.fillRect(gx-16,gy-16,48,48);
+    ctx.save(); ctx.globalAlpha=.7+.25*Math.sin(now/350); ctx.drawImage(GHOST_ART,gx,gy+(fr?1:0)); ctx.restore();}
   if(m.dark){
     const rad=m.dark===2&&!lantern?26:lantern?120:110;
     const g=ctx.createRadialGradient(SW/2,SH/2,Math.max(8,rad-90),SW/2,SH/2,rad); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,`rgba(0,0,0,${m.dark===2&&!lantern?.97:.72})`);
     ctx.fillStyle=g; ctx.fillRect(0,0,SW,SH);
   }
 }
+let GHOST_ART=null;
 const ANIM_T=new Set(['~','=','%','L','B','噴','暖','炉','桟']);
 /* ===== 10_q2.js ===== */
 /* ---------- クエスト（サブクエスト・なかまの ものがたり） ---------- */
@@ -3361,7 +3373,7 @@ function defineCh9(){
     bld:[{t:'hall',name:'さいばんしょ',talk:trialTalk,pal:'elder',book:'しまの おきて。「なまえを たべた ものは しまを おわれる」'},{t:'inn',price:12},{t:'item',goods:['herb2','herb3','antidote','bell','drop','life','wing','smoke']},
       {t:'arms',goods:['sword7','knife7','axe6','staff6','heavy7','light7','robe7','shield7']},{t:'house',name:'まじょの いえ',npcs:[{id:'olgaHome',pal:'olga',cond:()=>!S.flags.olgaFree&&!S.flags.join_olga,talk:olgaJail}],book:'くすりの ちょうごうしょ。「ネネの ために ねつさましを」 …ネネ？',loot:['frag']},
       {t:'church'},{t:'bar',npcs:[{pal:'sailor',talk:by([true,['「まじょの オルガが、 しまの ものの なまえを くっている って もっぱらの うわさだ。」','「…でも、 あの ばあさんの くすりに たすけられた やつも おおいんだがな。」']])}]}],
-    npcs:[{at:'pier',pal:'sailor',talk:by([true,['「ナミノは うみの まち。 ここから さきの うみは、 よる まものが おおいぞ。」','「ひがしの おきには よるだけ、 ぼろぼろの ふねが うかんで いるとか…」']])},
+    npcs:[{at:'pier',pal:'sailor',talk:by([true,['「ナミノは うみの まち。 ここから さきの うみは、 よる まものが おおいぞ。」','「みなとから きたひがしの おきに、 よるだけ ぼろぼろの ふねが うかんで いるとか… ひるに いくと きりが たちこめているそうだ。」']])},
       {at:'road',pal:'kid',time:'night',talk:evidenceKid},
       {at:'road',pal:'woman',talk:by([F('olgaFree'),['「まじょさんが むじつだった なんて… わたし、 あやまらなきゃ。」']],[true,['「さいきん、 しおだまりの どうくつの ほうから、 よるに ひかりが みえるの。」']])}]});
   icon('world',116,104,'1','namino');
@@ -3419,6 +3431,7 @@ function defineCh10(){
   const gx=132,gy=92;
   icon('world',gx,gy,'~','gship_deck',{entry:[6,5,'up'],gate:()=>isNight()||S.flags.boss_gship?null:['……うみは しずかだ。 よるに なると なにかが あらわれる らしい。']});
   MAPS.gship_deck.links['6,6']=['world',gx,gy+1,'down'];
+  MAPS.world.ghostShip={x:gx,y:gy};   // ちずに えがく（よるだけ すきとおって うかぶ）
   const [fx,fy,fd]=[11,4,'left']; const from=stairsIn('gship_deck',11,4,'gship1');
   DUNGEONS.push({id:'gship',name:'ゆうれいせん',floors:3,w:19,h:13,wall:'W',floor:'f',rooms:2,loops:.07,zone:'gship',area:'crypt',seed:1010,per:2,from:['gship_deck',10,4,'left'],
     loot:['herb3','frag',{gold:500},'drop','life','frag'],feat:['lock','switch secret','lock'],darkAll:1,boss:'jin2',group:['jin2','captain'],reward:'frag',
@@ -3427,7 +3440,7 @@ function defineCh10(){
     phases:[{moves:[M_('attack',5),M_('str',2,'ジンの いあいぎり！'),M_('breath',1,'ジンの つばめがえし！',{f:.13}),M_('charge',1,'ジンは しずかに かたなを かまえた…')]}]}));
   MON.captain=B_(Object.assign({n:'ゆうれいせんちょう',s:'skel',p:{w:'#c8d0e0',2:'#2a3a5a',e:'#40ffd0'},scale:3.3},bstat(26,10,{turns:6,atk:.85}),{
     phases:[{moves:[M_('attack',3),M_('sleepAll',2,'せんちょうは のろいの うたを うたった！',{ch:.3}),M_('mist',2,'せんちょうは しおからい きりを はいた！',{f:.09})]}]}));
-  GOALS[10]=()=>!S.flags.boss_gship?'よるに ナミノの ひがしの おきへ ふねで むかい、 ゆうれいせんに のりこもう。':'ふねで きたの こおりの くにへ。';
+  GOALS[10]=()=>!S.flags.boss_gship?'よるに ふねで ナミノの みなとから きたひがしへ 15マスほど すすんだ おきへ。 すきとおった ゆうれいせんが うかんでいる。（ひるは きりが たちこめている ばしょ。 やどやで「よるまで」やすむと よるに なる）':'ふねで きたの こおりの くにへ。';
 }
 
 /* ---------- 11しょう こおりの おうさま ---------- */

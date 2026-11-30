@@ -11,7 +11,7 @@ function defineCh9(){
     bld:[{t:'hall',name:'さいばんしょ',talk:trialTalk,pal:'elder',book:'しまの おきて。「なまえを たべた ものは しまを おわれる」'},{t:'inn',price:12},{t:'item',goods:['herb2','herb3','antidote','bell','drop','life','wing','smoke']},
       {t:'arms',goods:['sword7','knife7','axe6','staff6','heavy7','light7','robe7','shield7']},{t:'house',name:'まじょの いえ',npcs:[{id:'olgaHome',pal:'olga',cond:()=>!S.flags.olgaFree&&!S.flags.join_olga,talk:olgaJail}],book:'くすりの ちょうごうしょ。「ネネの ために ねつさましを」 …ネネ？',loot:['frag']},
       {t:'church'},{t:'bar',npcs:[{pal:'sailor',talk:by([true,['「まじょの オルガが、 しまの ものの なまえを くっている って もっぱらの うわさだ。」','「…でも、 あの ばあさんの くすりに たすけられた やつも おおいんだがな。」']])}]}],
-    npcs:[{at:'pier',pal:'sailor',talk:by([true,['「ナミノは うみの まち。 ここから さきの うみは、 よる まものが おおいぞ。」','「ひがしの おきには よるだけ、 ぼろぼろの ふねが うかんで いるとか…」']])},
+    npcs:[{at:'pier',pal:'sailor',talk:by([true,['「ナミノは うみの まち。 ここから さきの うみは、 よる まものが おおいぞ。」','「みなとから きたひがしの おきに、 よるだけ ぼろぼろの ふねが うかんで いるとか… ひるに いくと きりが たちこめているそうだ。」']])},
       {at:'road',pal:'kid',time:'night',talk:evidenceKid},
       {at:'road',pal:'woman',talk:by([F('olgaFree'),['「まじょさんが むじつだった なんて… わたし、 あやまらなきゃ。」']],[true,['「さいきん、 しおだまりの どうくつの ほうから、 よるに ひかりが みえるの。」']])}]});
   icon('world',116,104,'1','namino');
@@ -69,6 +69,7 @@ function defineCh10(){
   const gx=132,gy=92;
   icon('world',gx,gy,'~','gship_deck',{entry:[6,5,'up'],gate:()=>isNight()||S.flags.boss_gship?null:['……うみは しずかだ。 よるに なると なにかが あらわれる らしい。']});
   MAPS.gship_deck.links['6,6']=['world',gx,gy+1,'down'];
+  MAPS.world.ghostShip={x:gx,y:gy};   // ちずに えがく（よるだけ すきとおって うかぶ）
   const [fx,fy,fd]=[11,4,'left']; const from=stairsIn('gship_deck',11,4,'gship1');
   DUNGEONS.push({id:'gship',name:'ゆうれいせん',floors:3,w:19,h:13,wall:'W',floor:'f',rooms:2,loops:.07,zone:'gship',area:'crypt',seed:1010,per:2,from:['gship_deck',10,4,'left'],
     loot:['herb3','frag',{gold:500},'drop','life','frag'],feat:['lock','switch secret','lock'],darkAll:1,boss:'jin2',group:['jin2','captain'],reward:'frag',
@@ -77,7 +78,7 @@ function defineCh10(){
     phases:[{moves:[M_('attack',5),M_('str',2,'ジンの いあいぎり！'),M_('breath',1,'ジンの つばめがえし！',{f:.13}),M_('charge',1,'ジンは しずかに かたなを かまえた…')]}]}));
   MON.captain=B_(Object.assign({n:'ゆうれいせんちょう',s:'skel',p:{w:'#c8d0e0',2:'#2a3a5a',e:'#40ffd0'},scale:3.3},bstat(26,10,{turns:6,atk:.85}),{
     phases:[{moves:[M_('attack',3),M_('sleepAll',2,'せんちょうは のろいの うたを うたった！',{ch:.3}),M_('mist',2,'せんちょうは しおからい きりを はいた！',{f:.09})]}]}));
-  GOALS[10]=()=>!S.flags.boss_gship?'よるに ナミノの ひがしの おきへ ふねで むかい、 ゆうれいせんに のりこもう。':'ふねで きたの こおりの くにへ。';
+  GOALS[10]=()=>!S.flags.boss_gship?'よるに ふねで ナミノの みなとから きたひがしへ 15マスほど すすんだ おきへ。 すきとおった ゆうれいせんが うかんでいる。（ひるは きりが たちこめている ばしょ。 やどやで「よるまで」やすむと よるに なる）':'ふねで きたの こおりの くにへ。';
 }
 
 /* ---------- 11しょう こおりの おうさま ---------- */
