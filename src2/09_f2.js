@@ -66,7 +66,7 @@ const isNight=()=>(S.time||0)>=.62;
 function npcVisible(n){return (!n.cond||n.cond())&&(!n.time||(n.time==='night')===isNight());}
 function loadNPCs(){
   const m=curMap();
-  npcs=(m.npcs||[]).filter(npcVisible).map(n=>({...n,def:n,ox:n.x,oy:n.y,fx:n.x,fy:n.y,t:1,moving:false,wt:1000+Math.random()*2000}));
+  npcs=(m.npcs||[]).filter(npcVisible).map(n=>({dir:'down',...n,def:n,ox:n.x,oy:n.y,fx:n.x,fy:n.y,t:1,moving:false,wt:1000+Math.random()*2000}));
   NIGHT_LOADED=isNight();
 }
 let NIGHT_LOADED=false;

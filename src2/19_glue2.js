@@ -266,10 +266,13 @@ function askName(){
 let last=performance.now();
 function frame(now){
   const dt=Math.min(50,now-last); last=now;
-  if(mode==='field'&&S){updateField(dt); drawField(now);}
-  else if(mode==='battle'&&B) drawBattle(now);
-  else if(mode==='title') drawSky(now,stars.length);
-  else if(mode==='ending') drawSky(now,endStars);
+  // えがく とちゅうで エラーが でても、 つぎの コマは かならず すすめる（がめんが とまらない ように）
+  try{
+    if(mode==='field'&&S){updateField(dt); drawField(now);}
+    else if(mode==='battle'&&B) drawBattle(now);
+    else if(mode==='title') drawSky(now,stars.length);
+    else if(mode==='ending') drawSky(now,endStars);
+  }catch(err){ if(!frame.warned){frame.warned=1; console.error(err);} }
   if(flashFx){const k=(now-flashFx.t0)/flashFx.ms; if(k>=1) flashFx=null; else{ctx.save(); ctx.globalAlpha=(1-k)*.8; ctx.fillStyle=flashFx.color; ctx.fillRect(0,0,SW,SH); ctx.restore();}}
   requestAnimationFrame(frame);
 }
