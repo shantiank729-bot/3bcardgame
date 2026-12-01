@@ -365,6 +365,15 @@ function rosterModal(id) {
     ${id.startsWith('c') ? `<button class="btn warn" data-act="delUni" data-id="${id}">この大学を削除</button>` : ''}
     <button class="btn" data-act="closeModal" style="margin-top:10px">閉じる</button>`);
 }
+/* ブラウザの confirm/alert の代わりに画面内のダイアログを使う */
+function ask(msg, act, id) {
+  openModal(`<h2>確認</h2><p>${esc(msg)}</p><div class="btn-row">
+    <button class="btn" data-act="closeModal">やめる</button>
+    <button class="btn primary" data-act="${act}" data-ok="1"${id ? ` data-id="${esc(id)}"` : ''}>はい</button></div>`);
+}
+function notice(msg) {
+  openModal(`<p>${esc(msg)}</p><button class="btn" data-act="closeModal">OK</button>`);
+}
 function pitcherModal() {
   const f = 1 - G.half, av = HL.availablePitchers(G, f);
   openModal(`<h2>継投：誰を出す？</h2>${av.map(i => {
@@ -382,7 +391,7 @@ const ACT = {
     const name = $('#addName').value.trim().slice(0, 16);
     let h = Number($('#addH').value);
     if (!name) { $('#addName').focus(); return; }
-    if (unis.some(u => u.name === name)) { alert('同じ名前の大学がすでにあります'); return; }
+    if (unis.some(u => u.name === name)) { notice('同じ名前の大学がすでにあります'); return; }
     if (!isFinite(h) || h <= 0) h = 50;
     h = Math.max(30, Math.min(80, Math.round(h)));
     unis.push({ id: 'c' + Date.now().toString(36), name, short: HL.shortName(name), h });
@@ -390,14 +399,16 @@ const ACT = {
   },
   delUni(el) {
     const id = el.dataset.id, u = uniById(id);
-    if (!u || !confirm(`${u.name}を削除しますか？`)) return;
+    if (!u) return;
+    if (!el.dataset.ok) { ask(`${u.name}を削除しますか？`, 'delUni', id); return; }
     unis = unis.filter(x => x.id !== id);
     if (S.myId === id) S.myId = unis[0].id;
     S.leagueSel = S.leagueSel.filter(x => x !== id);
     saveUnis(); saveS(); closeModal(); renderTop();
   },
-  resetUnis() {
-    if (!confirm('大学一覧と偏差値を初期値に戻しますか？（追加した大学は消えます）')) return;
+  resetUnis(el) {
+    if (!el.dataset.ok) { ask('大学一覧と偏差値を初期値に戻しますか？（追加した大学は消えます）', 'resetUnis'); return; }
+    closeModal();
     unis = HL.defaultUnis();
     if (!uniById(S.myId)) S.myId = 'd5';
     saveUnis(); saveS(); renderTop();
@@ -409,7 +420,7 @@ const ACT = {
     const id = el.dataset.id, i = S.leagueSel.indexOf(id);
     if (i >= 0) S.leagueSel.splice(i, 1);
     else if (S.leagueSel.length < 7) S.leagueSel.push(id);
-    else { alert('参加できるのは自分を含めて8校までです'); return; }
+    else { notice('参加できるのは自分を含めて8校までです'); return; }
     saveS(); renderTop();
   },
   startSingle() {
@@ -420,16 +431,18 @@ const ACT = {
     ui.off = 'hit'; ui.def = 'normal';
     saveG(); show('game');
   },
-  startLeague() {
+  startLeague(el) {
     const ids = [S.myId].concat(S.leagueSel.filter(id => uniById(id) && id !== S.myId)).slice(0, 8);
     if (ids.length < 3) return;
-    if (L && !L.done && !confirm('開催中のリーグを終了して、新しいリーグを始めますか？')) return;
+    if (L && !L.done && !el.dataset.ok) { ask('開催中のリーグを終了して、新しいリーグを始めますか？', 'startLeague'); return; }
+    closeModal();
     L = { teams: ids, my: S.myId, schedule: HL.makeSchedule(ids), round: 0, results: [], done: false, created: Date.now() };
     saveL(); show('league');
   },
   openLeague() { show('league'); },
-  dropLeague() {
-    if (!confirm(L && !L.done ? 'リーグをやめますか？（成績は消えます）' : 'このリーグの記録を消しますか？')) return;
+  dropLeague(el) {
+    if (!el.dataset.ok) { ask(L && !L.done ? 'リーグをやめますか？（成績は消えます）' : 'このリーグの記録を消しますか？', 'dropLeague'); return; }
+    closeModal();
     L = null; saveL(); show('top');
   },
   lplay() { startLeagueGame(false); },
