@@ -5,7 +5,7 @@ name: Shogi Pages
 
 on:
   push:
-    paths: ["shogi/**", ".github/workflows/shogi-pages.yml"]
+    paths: ["shogi/**", "hensachi/**", ".github/workflows/shogi-pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,8 @@ jobs:
           mkdir -p _site/shogi
           cp index.html _site/
           cp -r shogi/dist/. _site/shogi/
+          mkdir -p _site/hensachi
+          cp -r hensachi/index.html hensachi/css hensachi/js hensachi/data _site/hensachi/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
