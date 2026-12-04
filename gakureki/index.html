@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>学歴トレカ 名門バトル</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Antique+Soft&family=Zen+Kaku+Gothic+New:wght@400;700;900&display=swap">
+<style>
+/* VOICE: 賑やかで少し皮肉。学歴社会を笑い飛ばすトレーディングカードゲーム。
+   IDEA: 卒業証書の筒（臙脂）と金の校章、朱の合格印。カードは学校そのもの。
+   PICTURE: 校章と校舎のシルエットを描いたカード。ホームは扇状に広げた3枚、対戦は盤面そのもの。
+   COLOUR and TYPE: 臙脂の地・白いカード・金の箔・朱の印。見出しは Zen Antique Soft、本文は Zen Kaku Gothic New。
+   LAYOUT: 縦1列（スマホ基準）。対戦は 相手→盤面→中央線→自分の盤面→手札。広い画面では右に詳細と記録。 */
+:root{color-scheme:dark;
+  --bg:#4a0f22;--bg2:#5f1830;--bg3:#771f3c;--line:#8c3352;
+  --ink:#fff6f2;--sub:#e8c2cc;--paper:#ffffff;--pink:#3a1a24;
+  --gold:#e8bb4a;--gold2:#a97d1c;--shu:#e0412f;--blue:#3f7ee8;--ok:#7fdc9a;
+  --f-h:"Zen Antique Soft","Hiragino Mincho ProN","Yu Mincho",serif;
+  --f-b:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif}
+:root[data-theme=light]{--bg:#5a1329;--bg2:#6f1d37}
+:root[data-theme=dark]{--bg:#3a0b1a;--bg2:#4e1328}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--f-b);overflow-x:clip;
+  background-image:radial-gradient(circle at 50% -10%,rgba(232,187,74,.18),transparent 55%),
+  repeating-linear-gradient(45deg,rgba(255,255,255,.025) 0 2px,transparent 2px 14px)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn{min-height:44px;padding:10px 18px;border-radius:12px;background:var(--bg3);border:1px solid var(--line);font-weight:700}
+.btn.gold{background:linear-gradient(#f3cf6b,#d9a332);color:#3a1a0a;border-color:#f7dc8e;box-shadow:0 3px 0 #8a6314}
+.btn:disabled{opacity:.45;cursor:default}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,14px) 40px}
+h1,h2,h3{font-family:var(--f-h);font-weight:400;line-height:1.1;margin:0}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.top h2{font-size:28px;flex:1}
+.coin{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.25);padding:6px 12px;border-radius:99px;font-weight:700;white-space:nowrap}
+.coin i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3b8,var(--gold) 50%,var(--gold2));display:inline-block}
+
+/* ===== カード ===== */
+.card{--cw:200px;--fr:#b8bcc4;width:var(--cw);aspect-ratio:5/7;font-size:calc(var(--cw)/15);border-radius:.75em;background:var(--fr);
+  padding:.32em;position:relative;box-shadow:0 .25em .7em rgba(0,0,0,.45);color:#241a1d;flex:none;text-align:left}
+.card.r-R{--fr:#5c8fe6}.card.r-SR{--fr:#b45ad8}.card.r-SSR{--fr:linear-gradient(135deg,#f6dd8a,#c9951f 45%,#ffe9a8 60%,#b07a12)}
+.card.r-UR{--fr:conic-gradient(from 30deg,#ff7a8a,#ffd36b,#8ff0b0,#7ab8ff,#d58bff,#ff7a8a)}
+.card .in{background:var(--paper);height:100%;border-radius:.5em;display:flex;flex-direction:column;overflow:hidden;position:relative}
+.card .cost{position:absolute;z-index:3;top:-.35em;left:-.35em;width:2.25em;height:2.25em;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff3b8,var(--gold) 55%,var(--gold2));color:#3a1a0a;font:1.25em/1 var(--f-h);border:.1em solid #fff;box-shadow:0 .1em .25em rgba(0,0,0,.4)}
+.card .nm{font:1em/1.25 var(--f-h);padding:.38em .5em .32em 2.35em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f4eef0;border-bottom:1px solid #e3d6da}
+.card .art{flex:0 0 45%;position:relative;overflow:hidden}
+.card .art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.card .ty{font-size:.68em;padding:.18em .7em;display:flex;justify-content:space-between;background:#2b1a20;color:#f3e3e7;letter-spacing:.02em}
+.card .tx{flex:1;font-size:.78em;line-height:1.38;padding:.45em .65em 1.6em;overflow:hidden}
+.card .tx b{color:#9b1638}
+.card .fl{display:block;color:#7a6a70;font-size:.9em;margin-top:.3em}
+.card .st{position:absolute;bottom:-.3em;width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;font:1.2em/1 var(--f-h);color:#fff;border:.1em solid #fff;z-index:3;box-shadow:0 .1em .25em rgba(0,0,0,.4)}
+.card .st.a{left:-.3em;background:#c98a12}.card .st.h{right:-.3em;background:var(--shu)}
+.card.mini{font-size:calc(var(--cw)/11)}.card.mini .tx,.card.mini .ty{display:none}.card.mini .art{flex:1}
+.card.mini .nm{font-size:.95em;padding-left:2.2em}
+.holo::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:4;mix-blend-mode:screen;opacity:.55;
+  background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.75) 45%,rgba(160,220,255,.5) 52%,transparent 65%);background-size:250% 100%;animation:shine 3.2s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.card.locked .in{filter:grayscale(1) brightness(.35)}
+.card.locked .q{position:absolute;inset:0;display:grid;place-items:center;font:2.4em var(--f-h);color:#fff;z-index:5}
+.back{width:var(--cw,100px);aspect-ratio:5/7;border-radius:.6em;flex:none;border:3px solid var(--gold);
+  background:radial-gradient(circle at 50% 50%,rgba(232,187,74,.35) 0 18%,transparent 19%),repeating-linear-gradient(45deg,#6a1a33 0 6px,#561429 6px 12px);
+  display:grid;place-items:center;font:calc(var(--cw,100px)/4) var(--f-h);color:var(--gold);box-shadow:0 4px 10px rgba(0,0,0,.4)}
+
+/* ===== ホーム ===== */
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;min-height:calc(100vh - 60px)}
+.logo{font-size:clamp(44px,8vw,76px);line-height:1;color:var(--gold);text-shadow:0 3px 0 #2a0712}
+.logo small{display:block;font-size:.42em;color:var(--ink);margin-top:10px}
+.lead{color:var(--sub);max-width:34em;margin:16px 0 20px}
+.menu{display:grid;gap:10px;max-width:420px}
+.menu .btn{text-align:left;display:flex;justify-content:space-between;align-items:center;font-size:17px}
+.menu .btn span{font-weight:400;font-size:14px;color:var(--sub)}
+.menu .btn.gold span{color:#5a3a10}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.fan{position:relative;height:clamp(330px,46vw,460px)}
+.fan .card{position:absolute;left:50%;top:50%;--cw:clamp(150px,20vw,220px);transition:transform .3s}
+.fan .card:nth-child(1){transform:translate(-115%,-46%) rotate(-12deg)}
+.fan .card:nth-child(2){transform:translate(-15%,-46%) rotate(12deg)}
+.fan .card:nth-child(3){transform:translate(-65%,-54%);z-index:2}
+
+/* ===== 対戦相手 ===== */
+.rivals{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.rival{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px;position:relative;text-align:left}
+.rival h3{font-size:24px}.rival p{margin:0;color:var(--sub);font-size:15px}
+.rival .lv{color:var(--gold);letter-spacing:.1em}
+.stamp{position:absolute;right:14px;top:12px;width:74px;height:74px;border:4px solid var(--shu);border-radius:50%;color:var(--shu);display:grid;place-items:center;font:22px var(--f-h);transform:rotate(-14deg);background:rgba(224,65,47,.08)}
+
+/* ===== 図鑑・デッキ ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px 10px}
+.grid .slot{position:relative;display:flex;justify-content:center}
+.grid .card{--cw:146px}
+.cnt{position:absolute;right:2px;top:-6px;z-index:6;background:var(--shu);color:#fff;font-weight:900;font-size:13px;padding:1px 8px;border-radius:99px;border:2px solid #fff}
+.cnt.dim{background:#555}
+.filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{min-height:40px;padding:6px 14px;border-radius:99px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.chip[aria-pressed=true]{background:var(--gold);color:#3a1a0a;border-color:var(--gold)}
+.deckwrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start}
+.decklist{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:10px}
+.decklist h3{font-size:20px;margin-bottom:8px;display:flex;justify-content:space-between}
+.drow{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:8px;text-align:left;min-height:40px}
+.drow:hover{background:rgba(255,255,255,.07)}
+.drow .c{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#3a1a0a;display:grid;place-items:center;font:15px var(--f-h);flex:none}
+.drow .n{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drow .x{color:var(--sub);font-weight:700}
+.curve{display:flex;align-items:flex-end;gap:4px;height:54px;margin:10px 0}
+.curve div{flex:1;background:var(--gold);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.curve div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--sub)}
+.note{color:var(--sub);font-size:14px}
+
+/* ===== パック ===== */
+.packarea{display:flex;flex-direction:column;align-items:center;gap:18px;padding-top:10px}
+.pack{width:190px;height:270px;border-radius:14px;position:relative;
+  background:linear-gradient(160deg,#8d2347,#3d0a1b);border:3px solid var(--gold);display:grid;place-items:center;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.pack h3{font-size:34px;color:var(--gold)}.pack p{margin:6px 0 0;font-size:13px;color:var(--sub)}
+.opened{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;min-height:200px}
+.flip{--cw:clamp(118px,17vw,170px);width:var(--cw);aspect-ratio:5/7;perspective:900px;position:relative}
+.flip .fi{position:absolute;inset:0;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .fi{transform:rotateY(180deg)}
+.flip .fa,.flip .fb{position:absolute;inset:0;backface-visibility:hidden}
+.flip .fb{transform:rotateY(180deg)}
+.flip .back,.flip .card{width:100%}
+.flip .new{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:9;background:var(--shu);color:#fff;font-weight:900;font-size:12px;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.flip .new.dup{background:#555}
+
+/* ===== 対戦 ===== */
+.battle{display:grid;grid-template-columns:minmax(0,1fr);height:100dvh;max-width:1180px;margin:0 auto}
+.field{display:flex;flex-direction:column;height:100dvh;min-height:560px;padding:6px 8px 0}
+.hero{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:rgba(0,0,0,.25);border:2px solid transparent;min-height:54px}
+.hero.tg{border-color:var(--shu);box-shadow:0 0 0 3px rgba(224,65,47,.35);cursor:pointer}
+.hero .av{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font:20px var(--f-h);background:var(--gold);color:#3a1a0a}
+.hero .who{flex:1;line-height:1.2}
+.hero .who b{font-family:var(--f-h);font-weight:400;font-size:17px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hero .who small{color:var(--sub);font-size:13px}
+.lp{font:26px/1 var(--f-h);color:#fff;background:var(--shu);border-radius:10px;padding:6px 10px;white-space:nowrap}
+.lp small{font-size:12px;margin-right:3px;font-family:var(--f-b)}
+.mana{display:flex;gap:3px;flex-wrap:wrap;max-width:120px;justify-content:flex-end}
+.mana i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3)}
+.mana i.f{background:var(--gold);border-color:#fff3b8}
+.mtxt{font-weight:700;color:var(--gold);white-space:nowrap;font-size:14px}
+.board{flex:1;display:flex;align-items:center;justify-content:center;gap:clamp(4px,1.5vw,12px);min-height:110px;padding:6px 0}
+.board.me{border-top:2px dashed rgba(232,187,74,.35)}
+.tok{--tw:clamp(58px,17vw,100px);width:var(--tw);aspect-ratio:4/5;border-radius:14px;position:relative;flex:none;
+  background:#fff;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.45);overflow:visible;padding:0}
+.tok .ta{position:absolute;inset:0;border-radius:11px;overflow:hidden}
+.tok .ta svg{width:100%;height:100%;display:block}
+.tok .st{position:absolute;bottom:-8px;width:calc(var(--tw)*.32);height:calc(var(--tw)*.32);border-radius:50%;display:grid;place-items:center;color:#fff;
+  font:calc(var(--tw)*.2)/1 var(--f-h);border:2px solid #fff;z-index:2}
+.tok .st.a{left:-8px;background:#c98a12}.tok .st.h{right:-8px;background:var(--shu)}
+.tok .st.h.hurt{background:#8d0f0f;color:#ffd0d0}
+.tok.taunt{border-color:var(--gold);border-width:4px;border-radius:14px 14px 40% 40%/14px 14px 22% 22%}
+.tok.taunt .ta{border-radius:10px 10px 40% 40%/10px 10px 22% 22%}
+.tok.shield{box-shadow:0 0 0 4px #9fd2ff,0 0 16px 4px rgba(120,190,255,.8)}
+.tok .kws{position:absolute;top:-9px;left:50%;transform:translateX(-50%);display:flex;gap:2px;z-index:2}
+.tok .kws span{font-size:10px;font-weight:900;background:#2b1a20;color:#fff;border-radius:5px;padding:0 4px;white-space:nowrap}
+.tok.ready{outline:3px solid var(--ok);outline-offset:3px}
+.tok.sleep .ta{filter:saturate(.5) brightness(.8)}
+.tok.tg{outline:3px solid var(--shu);outline-offset:3px;animation:pulse 1s infinite}
+.tok.tga{outline:3px solid var(--ok);outline-offset:3px;animation:pulse 1s infinite}
+.tok.sel{transform:translateY(-6px)}
+@keyframes pulse{50%{outline-offset:6px}}
+.mid{display:flex;align-items:center;gap:8px;padding:4px 0}
+.mid .log1{flex:1;font-size:14px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:rgba(0,0,0,.2);border-radius:8px;padding:6px 10px}
+.mid .btn{white-space:nowrap}
+.turn-me{background:linear-gradient(#f3cf6b,#d9a332)!important;color:#3a1a0a!important}
+.hand{display:flex;gap:6px;overflow-x:auto;padding:14px 4px 10px;min-height:150px;align-items:flex-end;scrollbar-width:thin}
+.hand .card{--cw:clamp(78px,20vw,112px);transition:transform .15s}
+.hand .card.ok{box-shadow:0 0 0 3px var(--ok),0 6px 12px rgba(0,0,0,.4)}
+.hand .card.sel{transform:translateY(-12px)}
+.ebacks{display:flex;gap:-10px}
+.ebacks .back{--cw:18px;border-width:1px;margin-left:-6px;font-size:0}
+.banner{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;background:rgba(20,4,10,.9);border:2px solid var(--gold);padding:14px 26px;border-radius:14px;font:26px var(--f-h);color:var(--gold);pointer-events:none;animation:fade 1.1s forwards}
+@keyframes fade{0%{opacity:0;transform:translate(-50%,-40%)}15%,75%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0}}
+.tbar{position:fixed;left:50%;bottom:170px;transform:translateX(-50%);z-index:30;background:#1d070f;border:2px solid var(--shu);border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 6px 20px rgba(0,0,0,.5);white-space:nowrap}
+.sheet{position:fixed;left:8px;right:8px;bottom:8px;z-index:25;background:#24090f;border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;gap:12px;box-shadow:0 -6px 30px rgba(0,0,0,.6);max-width:560px;margin:0 auto}
+.sheet .card{--cw:min(40vw,170px)}
+.sheet .side{display:flex;flex-direction:column;gap:8px;flex:1;justify-content:space-between}
+.sheet .side p{margin:0;font-size:15px}
+.sheet .why{color:#ffb4a8;font-size:14px}
+.side-panel{display:none}
+.float{position:fixed;z-index:50;font:28px/1 var(--f-h);color:#fff;-webkit-text-stroke:1px #6b0000;text-shadow:0 2px 0 #6b0000;pointer-events:none;animation:up 1s forwards}
+.float.heal{color:var(--ok);text-shadow:0 2px 0 #0b4a1e;-webkit-text-stroke:1px #0b4a1e}
+@keyframes up{to{transform:translateY(-44px);opacity:0}}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.over{position:fixed;inset:0;z-index:60;background:rgba(15,2,7,.82);display:grid;place-items:center;padding:16px}
+.dlg{background:var(--bg2);border:2px solid var(--gold);border-radius:18px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto;position:relative}
+.dlg h2{font-size:34px;color:var(--gold);margin-bottom:10px}
+.dlg .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.dlg dl{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;margin:10px 0}
+.dlg dt{font-weight:900;color:var(--gold)}.dlg dd{margin:0}
+.dlg .bigstamp{width:140px;height:140px;border:6px solid var(--shu);color:var(--shu);border-radius:50%;display:grid;place-items:center;font:36px var(--f-h);white-space:nowrap;transform:rotate(-12deg);margin:0 auto 12px;background:rgba(255,255,255,.04)}
+.zoom{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.zoom .card{--cw:min(70vw,260px)}
+@media (min-width:980px){
+  .battle{grid-template-columns:minmax(0,1fr) 300px;gap:12px}
+  .side-panel{display:flex;flex-direction:column;gap:10px;padding:10px 8px;height:100dvh}
+  .side-panel .info{background:rgba(0,0,0,.22);border-radius:14px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:10px;min-height:340px}
+  .side-panel .info .card{--cw:200px}
+  .side-panel .log{flex:1;overflow:auto;background:rgba(0,0,0,.22);border-radius:14px;padding:10px 12px;font-size:14px;color:var(--sub)}
+  .side-panel .log p{margin:0 0 4px}
+  .sheet{left:auto;right:max(16px,calc((100vw - 1180px)/2 + 16px));width:280px;bottom:auto;top:370px}.sheet .card{display:none}
+}
+@media (max-width:760px){
+  .home{grid-template-columns:minmax(0,1fr);gap:8px;min-height:0}
+  .fan{order:-1;height:300px}.fan .card{--cw:140px}
+  .deckwrap{grid-template-columns:minmax(0,1fr)}
+  .decklist{position:static;order:-1}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.grid .card{--cw:100px}
+}
+@media (max-height:700px){.hand{min-height:128px}.hand .card{--cw:clamp(70px,17vw,92px)}.tbar{bottom:140px}}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+{
+/* ================= データ ================= */
+const CAT={
+  kinder:{l:'幼児教育',bg:'#ffc4d2',fg:'#c2456b',sh:'circle'},
+  elem:{l:'小学校',bg:'#ffdc85',fg:'#b06d12',sh:'shield'},
+  mid:{l:'中学校',bg:'#a8d4ff',fg:'#2a5fae',sh:'shield'},
+  high:{l:'高校',bg:'#9fe3c9',fg:'#1f7a5a',sh:'shield'},
+  voc:{l:'専門・高専・短大',bg:'#ffc79a',fg:'#b2521b',sh:'hex'},
+  univ:{l:'大学',bg:'#d9c2ff',fg:'#5b33a6',sh:'laurel'},
+  grad:{l:'大学院',bg:'#bfc8d6',fg:'#2b3a55',sh:'cap'},
+  world:{l:'海外大学',bg:'#9ee6f0',fg:'#14627a',sh:'crown'},
+  ev:{l:'イベント',bg:'#f3e6c8',fg:'#9b1638',sh:'doc'}
+};
+const RAR=['N','R','SR','SSR','UR'];
+const KW={rush:['速攻','出したターンにすぐ攻撃できる'],taunt:['名門','相手はこのユニットから先に攻撃しなければならない'],
+  shield:['推薦','最初に受けるダメージを1回だけ無効にする'],grow:['成長','自分のターンの終わりに学力+1']};
+// t:u=学校 s=イベント / c=学費 a=学力 h=単位
+const CARDS=[
+ {id:'u1',n:'ひよこ幼稚園',k:'kinder',g:'ひ',t:'u',c:1,a:1,h:2,r:'N',fl:'すべての学歴はここから始まる。'},
+ {id:'u2',n:'公文式の神童',k:'kinder',g:'神',t:'u',c:1,a:2,h:1,r:'N',kw:['rush'],fl:'3歳で連立方程式。'},
+ {id:'u3',n:'市立けやき小学校',k:'elem',g:'欅',t:'u',c:2,a:2,h:3,r:'N',fl:'給食の揚げパンが強み。'},
+ {id:'u4',n:'ルナ学院初等部',k:'elem',g:'月',t:'u',c:2,a:1,h:4,r:'R',kw:['taunt'],fl:'お受験を勝ち抜いた紺ブレザー。'},
+ {id:'u5',n:'公立第三中学校',k:'mid',g:'三',t:'u',c:3,a:3,h:3,r:'N',fl:'内申点は日々の積み重ね。'},
+ {id:'u6',n:'中高一貫 白鷺学園',k:'mid',g:'鷺',t:'u',c:3,a:2,h:3,r:'R',on:[{e:'draw',n:1}],fl:'高2で全範囲を終わらせる。'},
+ {id:'u7',n:'県立商業高校',k:'high',g:'商',t:'u',c:2,a:2,h:2,r:'N',on:[{e:'heal',n:2}],fl:'簿記2級で家計も安心。'},
+ {id:'u8',n:'強豪スポーツ高校',k:'high',g:'剛',t:'u',c:4,a:5,h:3,r:'R',kw:['rush'],fl:'推薦枠は全国から。'},
+ {id:'u9',n:'進学校 北辰高校',k:'high',g:'辰',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'自称ではない、本物の進学校。'},
+ {id:'u10',n:'定時制の苦学生',k:'high',g:'灯',t:'u',c:2,a:1,h:3,r:'N',kw:['grow'],fl:'昼は働き、夜に学ぶ。伸びしろしかない。'},
+ {id:'u11',n:'駅前ITカレッジ',k:'voc',g:'電',t:'u',c:3,a:3,h:2,r:'N',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'即戦力を名乗る。'},
+ {id:'u12',n:'国立あおば高専',k:'voc',g:'葉',t:'u',c:3,a:2,h:4,r:'R',kw:['grow'],fl:'ロボコンで鍛えた実装力。'},
+ {id:'u13',n:'さくら短期大学',k:'voc',g:'桜',t:'u',c:2,a:2,h:2,r:'N',die:[{e:'draw',n:1}],fl:'2年で駆け抜ける。'},
+ {id:'u14',n:'ひかり通信制大学',k:'univ',g:'光',t:'u',c:1,a:1,h:1,r:'N',die:[{e:'heal',n:2}],fl:'どこでも教室。'},
+ {id:'u15',n:'新設 みらい大学',k:'univ',g:'未',t:'u',c:4,a:4,h:4,r:'N',fl:'歴史はこれから作る。'},
+ {id:'u16',n:'まなびや生涯大学',k:'univ',g:'学',t:'u',c:3,a:1,h:5,r:'N',kw:['taunt'],fl:'学びに年齢制限はない。'},
+ {id:'u17',n:'国立 山並大学',k:'univ',g:'山',t:'u',c:5,a:4,h:6,r:'R',kw:['taunt'],fl:'地元では最強の看板。'},
+ {id:'u18',n:'はやて体育大学',k:'univ',g:'疾',t:'u',c:5,a:6,h:3,r:'R',kw:['rush'],fl:'返事の声がとにかく大きい。'},
+ {id:'u19',n:'私立 錦城大学',k:'univ',g:'錦',t:'u',c:5,a:5,h:4,r:'SR',on:[{e:'dmg',n:3,tg:'eunit'}],fl:'OBの数で押し切る。'},
+ {id:'u20',n:'くろがね工科大学',k:'univ',g:'鉄',t:'u',c:5,a:3,h:6,r:'SR',kw:['taunt','grow'],fl:'研究室に住んでいる。'},
+ {id:'u21',n:'あおい芸術大学',k:'univ',g:'藝',t:'u',c:4,a:2,h:5,r:'SR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'倍率は医学部より高い。'},
+ {id:'u22',n:'はなみずき医科大学',k:'univ',g:'医',t:'u',c:6,a:4,h:6,r:'SR',on:[{e:'heal',n:5}],fl:'6年間、国家試験だけを見つめる。'},
+ {id:'u23',n:'大学院 修士課程',k:'grad',g:'修',t:'u',c:4,a:3,h:4,r:'R',on:[{e:'buff',a:2,h:2,tg:'aunit'}],fl:'2年で研究者の入口へ。'},
+ {id:'u24',n:'大学院 博士課程',k:'grad',g:'博',t:'u',c:6,a:2,h:8,r:'SR',kw:['taunt','grow'],fl:'「あと1年」が5年続く。'},
+ {id:'u25',n:'京洛大学',k:'univ',g:'洛',t:'u',c:7,a:6,h:6,r:'SSR',on:[{e:'draw',n:2}],fl:'自由の学風。単位は自己責任。'},
+ {id:'u26',n:'ハーバー工科大学',k:'world',g:'工',t:'u',c:7,a:5,h:5,r:'SSR',on:[{e:'dmg',n:2,tg:'eall'}],fl:'海の向こうのテック名門。'},
+ {id:'u27',n:'国立 帝都大学',k:'univ',g:'帝',t:'u',c:8,a:7,h:7,r:'UR',kw:['taunt','shield'],on:[{e:'kill',tg:'eunit'}],fl:'この国の頂点に立つ、緋色の門。'},
+ {id:'u28',n:'アイヴィー大学',k:'world',g:'蔦',t:'u',c:9,a:8,h:8,r:'UR',kw:['rush','shield'],fl:'世界の頂点。学費も頂点。'},
+ {id:'s1',n:'一夜漬け',k:'ev',g:'夜',t:'s',c:0,r:'N',on:[{e:'draw',n:1},{e:'self',n:1}],fl:'朝にはもう忘れている。'},
+ {id:'s2',n:'赤本',k:'ev',g:'赤',t:'s',c:2,r:'N',on:[{e:'draw',n:2}],fl:'過去は繰り返す。'},
+ {id:'s3',n:'模試A判定',k:'ev',g:'Ａ',t:'s',c:1,r:'N',on:[{e:'buff',a:2,h:1,tg:'aunit'}],fl:'本番とは別物。'},
+ {id:'s4',n:'論文リジェクト',k:'ev',g:'却',t:'s',c:2,r:'N',on:[{e:'dmg',n:3,tg:'eunit'}],fl:'査読者2が厳しい。'},
+ {id:'s5',n:'推薦状',k:'ev',g:'推',t:'s',c:1,r:'R',on:[{e:'shield',tg:'aunit'},{e:'buff',a:0,h:1,tg:'same'}],fl:'恩師の一筆は重い。'},
+ {id:'s6',n:'浪人',k:'ev',g:'浪',t:'s',c:2,r:'R',on:[{e:'bounce',tg:'eunit'}],fl:'来年また会おう。'},
+ {id:'s7',n:'飛び級',k:'ev',g:'飛',t:'s',c:1,r:'R',on:[{e:'ready',tg:'aunit'},{e:'buff',a:1,h:0,tg:'same'}],fl:'待つ理由はない。'},
+ {id:'s8',n:'ES一斉送信',k:'ev',g:'送',t:'s',c:3,r:'R',on:[{e:'dmg',n:3,tg:'ehero'},{e:'draw',n:1}],fl:'100社に同じ志望動機。'},
+ {id:'s9',n:'卒業式',k:'ev',g:'卒',t:'s',c:3,r:'R',on:[{e:'dmg',n:2,tg:'all'}],fl:'みんな、それぞれの道へ。'},
+ {id:'s10',n:'奨学金',k:'ev',g:'奨',t:'s',c:2,r:'R',on:[{e:'heal',n:5}],fl:'返済は20年後の自分に任せた。'},
+ {id:'s11',n:'学閥',k:'ev',g:'閥',t:'s',c:3,r:'SR',on:[{e:'buff',a:1,h:1,tg:'allies'}],fl:'同じ校章を見ると安心する。'},
+ {id:'s12',n:'圧迫面接',k:'ev',g:'面',t:'s',c:4,r:'SR',on:[{e:'kill',tg:'eunit'}],fl:'「で、あなたの強みは？」'},
+ {id:'s13',n:'学歴フィルター',k:'ev',g:'篩',t:'s',c:5,r:'SSR',on:[{e:'filter',max:3}],fl:'説明会は「満席」です。'},
+ {id:'s14',n:'ノーベル賞',k:'ev',g:'賞',t:'s',c:8,r:'UR',on:[{e:'dmg',n:3,tg:'enemies'}],fl:'ストックホルムから電話が来た。'}
+];
+const C=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+const N_IDS=CARDS.filter(c=>c.r==='N').map(c=>c.id);
+const xn=(o)=>Object.entries(o).flatMap(([id,n])=>Array(n).fill(id));
+const STARTER=xn({u1:2,u2:2,u3:2,u5:2,u7:2,u10:2,u11:2,u15:2,s2:2,s4:2});
+const RIVALS=[
+ {n:'ゆるふわ短大生 ミナミ',av:'南',lv:1,rew:100,txt:'のんびり屋。ふつうのカードが中心。まずはここから。',deck:xn({u1:2,u2:2,u3:2,u5:2,u7:2,u11:2,u13:2,u15:2,s2:2,s4:2})},
+ {n:'受験の鬼 鬼頭先生',av:'鬼',lv:2,rew:150,txt:'名門で守りを固め、高専で育てる堅実派。',deck:xn({u2:2,u4:2,u6:2,u8:2,u9:2,u12:2,u17:2,u23:1,s3:2,s4:1,s6:1,s9:1})},
+ {n:'帝都大学 学長',av:'帝',lv:3,rew:200,txt:'頂点の学府を率いる最難関。学歴フィルターに注意。',deck:xn({u1:1,u4:2,u6:2,u12:2,u19:2,u20:1,u22:1,u24:1,u25:1,u27:1,s4:2,s11:1,s12:2,s13:1})}
+];
+const MAXCOPY=c=>C[c].r==='UR'?1:2;
+
+/* ================= 保存 ================= */
+const KEY='gakureki-tcg-v1';
+let S;
+function fresh(){const coll={};N_IDS.forEach(id=>coll[id]=2);return{coins:300,coll,deck:STARTER.slice(),win:0,lose:0,cleared:[],packs:0}}
+try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ================= 絵 ================= */
+function crestShape(sh,fg){
+  switch(sh){
+    case 'circle':return `<g>${[0,60,120,180,240,300].map(r=>`<circle cx="50" cy="26" r="9" fill="${fg}" opacity=".35" transform="rotate(${r} 50 42)"/>`).join('')}<circle cx="50" cy="42" r="17" fill="${fg}"/><circle cx="50" cy="42" r="17" fill="none" stroke="#fff" stroke-width="2"/></g>`;
+    case 'shield':return `<path d="M50 18 L73 25 L71 48 Q68 63 50 70 Q32 63 29 48 L27 25 Z" fill="${fg}" stroke="#fff" stroke-width="2.5"/><path d="M50 22 L69 28 L67 47 Q64 59 50 65 Z" fill="#fff" opacity=".14"/>`;
+    case 'hex':return `<path d="M50 17 L72 30 L72 55 L50 68 L28 55 L28 30 Z" fill="${fg}" stroke="#fff" stroke-width="2.5"/>`;
+    case 'laurel':return `<g fill="${fg}" opacity=".55">${[0,1,2,3,4].map(i=>`<ellipse cx="${28-i*.6}" cy="${62-i*9}" rx="3" ry="6" transform="rotate(${-30+i*12} ${28-i*.6} ${62-i*9})"/><ellipse cx="${72+i*.6}" cy="${62-i*9}" rx="3" ry="6" transform="rotate(${30-i*12} ${72+i*.6} ${62-i*9})"/>`).join('')}</g><circle cx="50" cy="43" r="19" fill="${fg}" stroke="#fff" stroke-width="2.5"/><circle cx="50" cy="43" r="15" fill="none" stroke="#fff" stroke-width=".8" opacity=".7"/>`;
+    case 'cap':return `<circle cx="50" cy="47" r="17" fill="${fg}" stroke="#fff" stroke-width="2.5"/><path d="M26 27 L50 17 L74 27 L50 37 Z" fill="#1d2433" stroke="#fff" stroke-width="1.5"/><path d="M70 28 L70 40" stroke="#e8bb4a" stroke-width="2"/><circle cx="70" cy="41" r="2" fill="#e8bb4a"/>`;
+    case 'crown':return `<path d="M33 22 L40 29 L50 18 L60 29 L67 22 L66 31 L34 31 Z" fill="#e8bb4a" stroke="#fff" stroke-width="1.2"/><path d="M50 30 L72 36 L70 54 Q66 66 50 71 Q34 66 30 54 L28 36 Z" fill="${fg}" stroke="#fff" stroke-width="2.5"/>`;
+    default:return `<path d="M32 18 L62 18 L72 28 L72 70 L32 70 Z" fill="#fff" stroke="${fg}" stroke-width="2.5"/><path d="M62 18 L62 28 L72 28" fill="#eee" stroke="${fg}" stroke-width="2"/><circle cx="62" cy="60" r="7" fill="none" stroke="${fg}" stroke-width="1.6" opacity=".6"/>`;
+  }
+}
+function art(c){
+  const k=CAT[c.k],ev=c.t==='s';
+  const gy=c.k==='cap'||k.sh==='cap'?51:k.sh==='crown'?55:k.sh==='doc'?50:47;
+  const gc=ev?k.fg:'#fff';
+  let bld='';
+  if(!ev){
+    const tower=['univ','grad','world'].includes(c.k);
+    let w='';for(let i=0;i<7;i++)for(let j=0;j<2;j++)w+=`<rect x="${8+i*12.6}" y="${84+j*7}" width="4" height="4" fill="#fff" opacity=".55"/>`;
+    bld=`<path d="M0 80 L100 80 L100 100 L0 100 Z" fill="${k.fg}" opacity=".55"/>${tower?`<path d="M42 80 L42 66 L50 60 L58 66 L58 80 Z" fill="${k.fg}" opacity=".7"/><circle cx="50" cy="70" r="3" fill="#fff" opacity=".7"/>`:''}${w}`;
+  }else{
+    bld=[...Array(8)].map((_,i)=>`<path d="M${i*14-4} 100 L${i*14+6} 80" stroke="${k.fg}" stroke-width="3" opacity=".12"/>`).join('');
+  }
+  return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<rect width="100" height="100" fill="${k.bg}"/><circle cx="50" cy="40" r="44" fill="#fff" opacity=".35"/><circle cx="50" cy="40" r="30" fill="#fff" opacity=".3"/>
+${bld}${crestShape(k.sh,k.fg)}
+<text x="50" y="${gy}" text-anchor="middle" dominant-baseline="middle" font-family="Zen Antique Soft,serif" font-size="${c.g.length>1?13:20}" fill="${gc}">${c.g}</text></svg>`;
+}
+function effText(f,unit){
+  const ab=(f)=>`+${f.a}/+${f.h}`;
+  switch(f.e){
+    case 'dmg':return({eunit:`敵ユニット1体に${f.n}ダメージ`,ehero:`相手に${f.n}ダメージ`,eall:`敵ユニットすべてに${f.n}ダメージ`,all:`すべてのユニットに${f.n}ダメージ`,enemies:`相手と敵ユニットすべてに${f.n}ダメージ`})[f.tg];
+    case 'draw':return `カードを${f.n}枚引く`;
+    case 'heal':return `人生ポイントを${f.n}回復`;
+    case 'self':return `自分に${f.n}ダメージ`;
+    case 'buff':return({aunit:`味方ユニット1体に${ab(f)}`,allies:`味方ユニットすべてに${ab(f)}`,others:`他の味方ユニットすべてに${ab(f)}`,same:`さらに${ab(f)}`})[f.tg];
+    case 'kill':return '敵ユニット1体を退学させる';
+    case 'filter':return `学力${f.max}以下の敵ユニットをすべて退学させる`;
+    case 'bounce':return '敵ユニット1体を相手の手札に戻す';
+    case 'shield':return '味方ユニット1体に<b>推薦</b>を与え';
+    case 'ready':return '味方ユニット1体をもう一度攻撃できるようにし';
+  }
+}
+function rulesText(c){
+  const out=[];
+  if(c.kw)out.push(c.kw.map(k=>`<b>${KW[k][0]}</b>`).join('・'));
+  const join=l=>l.map(effText).join('。').replace(/し。さらに/g,'、').replace(/与え。さらに/g,'与え、');
+  if(c.on)out.push((c.t==='u'?'<b>登場時：</b>':'')+join(c.on)+'。');
+  if(c.die)out.push('<b>卒業時：</b>'+join(c.die)+'。');
+  return out.join('<br>');
+}
+function cardHTML(c,o={}){
+  const cls=['card','r-'+c.r,o.mini?'mini':'',(c.r==='SSR'||c.r==='UR')&&!o.locked?'holo':'',o.locked?'locked':'',o.cls||''].join(' ');
+  return `<div class="${cls}" ${o.attr||''}>
+<div class="cost">${c.c}</div>
+<div class="in"><div class="nm">${c.n}</div><div class="art">${art(c)}</div>
+<div class="ty"><span>${CAT[c.k].l}</span><span>${c.r}</span></div>
+<div class="tx">${rulesText(c)||''}<span class="fl">${c.fl}</span></div></div>
+${c.t==='u'?`<div class="st a">${c.a}</div><div class="st h">${c.h}</div>`:''}
+${o.locked?'<div class="q">？</div>':''}</div>`;
+}
+
+/* ================= 画面 ================= */
+const app=document.getElementById('app');
+let view='home';
+function go(v,arg){view=v;window.scrollTo(0,0);({home,rivals,pack,dex,deck}[v]||home)(arg)}
+const owned=()=>CARDS.filter(c=>S.coll[c.id]).length;
+const coinHTML=()=>`<span class="coin"><i></i>${S.coins}</span>`;
+function top(title){return `<div class="top"><button class="btn" data-go="home">← ホーム</button><h2>${title}</h2>${coinHTML()}</div>`}
+app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
+
+function home(){
+  const show=['u27','u25','u19'].map(id=>C[id]);
+  app.innerHTML=`<div class="wrap"><div class="home"><div>
+<h1 class="logo">学歴トレカ<small>名門バトル</small></h1>
+<p class="lead">幼稚園から海外の名門まで、学校がカードになった。学費をやりくりして学校を送り出し、相手の人生ポイントを0にしたら勝ち。勝ってコインを集め、パックで帝都大学を引き当てよう。</p>
+<div class="stats">${coinHTML()}<span class="coin">図鑑 ${owned()}/${CARDS.length}</span><span class="coin">${S.win}勝 ${S.lose}敗</span></div>
+<div class="menu">
+<button class="btn gold" data-go="rivals">対戦する <span>相手を選ぶ</span></button>
+<button class="btn" data-go="pack">パックを開ける <span>1パック100コイン</span></button>
+<button class="btn" data-go="deck">デッキ編成 <span>20枚</span></button>
+<button class="btn" data-go="dex">カード図鑑 <span>${Math.round(owned()/CARDS.length*100)}%</span></button>
+<button class="btn" id="help">あそびかた <span>ルールと能力</span></button>
+</div></div>
+<div class="fan">${show.map(c=>cardHTML(c)).join('')}</div></div></div>`;
+  document.getElementById('help').onclick=helpDlg;
+}
+function helpDlg(){
+  dialog(`<h2>あそびかた</h2>
+<p>おたがい<b>人生ポイント20</b>から始めます。相手を0にしたら勝ち。</p>
+<dl><dt>学費</dt><dd>カードを出すのに使います。毎ターン最大値が1増え（最大10）、全回復します。</dd>
+<dt>学校</dt><dd>盤面に出すユニット。左下が<b>学力</b>（攻撃力）、右下が<b>単位</b>（体力）。単位が0になると卒業（退場）します。出したターンは攻撃できません。</dd>
+<dt>イベント</dt><dd>1回使い切りの効果。</dd>
+${Object.values(KW).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
+<dt>登場時</dt><dd>出したときに発動。</dd><dt>卒業時</dt><dd>退場したときに発動。</dd></dl>
+<p class="note">デッキは20枚（同じカード2枚まで、URは1枚）。山札がなくなると引くたびにダメージ。盤面は5体まで、手札は8枚まで。</p>
+<p class="note">遊び方：手札をタップ →「出す」。緑に光る味方をタップ → 攻撃先をタップ。</p>
+<p class="note">カードの学校名はすべて架空です。</p>
+<div class="row"><button class="btn gold" data-close>わかった</button></div>`);
+}
+function dialog(html,cls='',stay){
+  const o=document.createElement('div');o.className='over';o.innerHTML=`<div class="dlg ${cls}">${html}</div>`;
+  o.addEventListener('click',e=>{if((e.target===o&&!stay)||e.target.closest('[data-close]'))o.remove()});
+  document.body.appendChild(o);return o;
+}
+function zoom(c){dialog(`<div class="zoom">${cardHTML(c)}</div><div class="row" style="justify-content:center"><button class="btn" data-close>閉じる</button></div>`)}
+
+function rivals(){
+  app.innerHTML=`<div class="wrap">${top('対戦相手をえらぶ')}
+<p class="note">デッキ：${S.deck.length===20?'20枚（OK）':`<b style="color:#ffb4a8">${S.deck.length}枚。20枚にしてください</b>`}　勝つとコイン、負けても参加賞30コイン。</p>
+<div class="rivals">${RIVALS.map((r,i)=>`<button class="rival" data-r="${i}" ${S.deck.length===20?'':'disabled'}>
+${S.cleared.includes(i)?'<div class="stamp">合格</div>':''}
+<span class="lv">${'★'.repeat(r.lv)}${'☆'.repeat(3-r.lv)}</span><h3>${r.n}</h3><p>${r.txt}</p><p>勝利報酬 <b style="color:var(--gold)">${r.rew}コイン</b></p></button>`).join('')}</div></div>`;
+  app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>startGame(+b.dataset.r));
+}
+
+/* ---- パック ---- */
+function rollRarity(min){
+  const t=[['UR',1],['SSR',3],['SR',9],['R',27],['N',60]];
+  let x=Math.random()*100,acc=0;
+  for(const [r,p] of t){acc+=p;if(x<acc)return RAR.indexOf(r)<RAR.indexOf(min)?min:r}
+  return min;
+}
+function pack(){
+  app.innerHTML=`<div class="wrap">${top('パックを開ける')}
+<div class="packarea"><div class="pack"><div><h3>学歴<br>パック</h3><p>5枚入り・R以上1枚確定</p></div></div>
+<button class="btn gold" id="buy" ${S.coins<100?'disabled':''}>100コインで開ける</button>
+<p class="note">出る確率：N 60% / R 27% / SR 9% / SSR 3% / UR 1%。持ちきれない分（2枚、URは1枚まで）はコインに換わります。</p>
+<div class="opened" id="opened"></div></div></div>`;
+  document.getElementById('buy').onclick=openPack;
+}
+function openPack(){
+  if(S.coins<100)return;
+  S.coins-=100;S.packs++;
+  const got=[];let back=0;
+  for(let i=0;i<5;i++){
+    const r=rollRarity(i===4?'R':'N');const pool=CARDS.filter(c=>c.r===r);
+    const c=pool[Math.floor(Math.random()*pool.length)];
+    const had=S.coll[c.id]||0;let tag='';
+    if(had>=MAXCOPY(c.id)){const v={N:10,R:20,SR:40,SSR:80,UR:150}[r];back+=v;tag=`+${v}コイン`}
+    else{S.coll[c.id]=had+1;if(!had)tag='NEW'}
+    got.push([c,tag]);
+  }
+  S.coins+=back;save();
+  pack();
+  const box=document.getElementById('opened');
+  box.innerHTML=got.map(([c,t],i)=>`<button class="flip" data-i="${i}" aria-label="めくる"><div class="fi"><div class="fa"><div class="back">学</div></div><div class="fb">${t?`<span class="new ${t==='NEW'?'':'dup'}">${t}</span>`:''}${cardHTML(c)}</div></div></button>`).join('')
+   +`<div style="flex-basis:100%;text-align:center"><button class="btn" id="all">全部めくる</button></div>`;
+  box.querySelectorAll('.flip').forEach(f=>f.onclick=()=>{if(f.classList.contains('on'))zoom(got[f.dataset.i][0]);else f.classList.add('on')});
+  document.getElementById('all').onclick=()=>box.querySelectorAll('.flip').forEach((f,i)=>setTimeout(()=>f.classList.add('on'),i*160));
+}
+
+/* ---- 図鑑 ---- */
+let dexF='all';
+const FILT=[['all','すべて'],['u','学校'],['s','イベント'],...RAR.map(r=>[r,r])];
+const passF=(c,f)=>f==='all'||c.t===f||c.r===f;
+function dex(){
+  app.innerHTML=`<div class="wrap">${top(`カード図鑑 ${owned()}/${CARDS.length}`)}
+<div class="filters">${FILT.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${dexF===k}">${l}</button>`).join('')}</div>
+<div class="grid">${CARDS.filter(c=>passF(c,dexF)).map(c=>{const n=S.coll[c.id]||0;
+  return `<button class="slot" data-id="${c.id}">${n?`<span class="cnt">×${n}</span>`:''}${cardHTML(c,{locked:!n})}</button>`}).join('')}</div></div>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{dexF=b.dataset.f;dex()});
+  app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(S.coll[b.dataset.id])zoom(C[b.dataset.id])});
+}
+
+/* ---- デッキ ---- */
+let deckF='all';
+const bySort=(a,b)=>C[a].c-C[b].c||C[a].id.localeCompare(C[b].id,undefined,{numeric:true});
+function deck(){
+  const cnt={};S.deck.forEach(id=>cnt[id]=(cnt[id]||0)+1);
+  const ids=Object.keys(cnt).sort(bySort);
+  const curve=[0,1,2,3,4,5,6,7].map(n=>S.deck.filter(id=>Math.min(7,C[id].c)===n).length);
+  const mx=Math.max(1,...curve);
+  const units=S.deck.filter(id=>C[id].t==='u').length;
+  app.innerHTML=`<div class="wrap">${top('デッキ編成')}
+<div class="deckwrap"><div>
+<p class="note">持っているカードをタップするとデッキに入ります。同じカードは2枚まで（URは1枚）。</p>
+<div class="filters">${FILT.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${deckF===k}">${l}</button>`).join('')}</div>
+<div class="grid">${CARDS.filter(c=>S.coll[c.id]&&passF(c,deckF)).map(c=>{const inD=cnt[c.id]||0,cap=Math.min(S.coll[c.id],MAXCOPY(c.id));
+ return `<button class="slot" data-add="${c.id}" ${inD>=cap||S.deck.length>=20?'aria-disabled="true"':''}><span class="cnt ${inD?'':'dim'}">${inD}/${cap}</span>${cardHTML(c)}</button>`}).join('')}</div></div>
+<aside class="decklist"><h3><span>デッキ</span><span style="color:${S.deck.length===20?'var(--ok)':'#ffb4a8'}">${S.deck.length}/20</span></h3>
+<div class="curve">${curve.map((v,i)=>`<div style="height:${v/mx*100}%"><span>${i===7?'7+':i}</span></div>`).join('')}</div>
+<p class="note" style="margin:22px 0 6px">学校 ${units}枚・イベント ${S.deck.length-units}枚</p>
+${ids.map(id=>`<button class="drow" data-rm="${id}"><span class="c">${C[id].c}</span><span class="n">${C[id].n}</span><span class="x">×${cnt[id]}</span></button>`).join('')||'<p class="note">空っぽです</p>'}
+<div class="row" style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn" id="auto">おまかせ</button><button class="btn" id="clr">空にする</button></div>
+</aside></div></div>`;
+  app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{deckF=b.dataset.f;deck()});
+  app.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{
+    const id=b.dataset.add,inD=cnt[id]||0;
+    if(S.deck.length<20&&inD<Math.min(S.coll[id],MAXCOPY(id))){S.deck.push(id);save();deck()}
+  });
+  app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{S.deck.splice(S.deck.indexOf(b.dataset.rm),1);save();deck()});
+  document.getElementById('clr').onclick=()=>{S.deck=[];save();deck()};
+  document.getElementById('auto').onclick=()=>{S.deck=autoDeck();save();deck()};
+}
+function autoDeck(){
+  const val=c=>RAR.indexOf(c.r)*3+(c.t==='u'?(c.a+c.h)/Math.max(1,c.c):2)+(c.c<=3?1:0);
+  const pool=[];CARDS.filter(c=>S.coll[c.id]).sort((a,b)=>val(b)-val(a)).forEach(c=>{for(let i=0;i<Math.min(S.coll[c.id],MAXCOPY(c.id));i++)pool.push(c)});
+  const d=[];let hi=0,sp=0;
+  for(const c of pool){if(d.length>=20)break;if(c.c>=6&&hi>=4)continue;if(c.t==='s'&&sp>=7)continue;d.push(c.id);if(c.c>=6)hi++;if(c.t==='s')sp++}
+  for(const c of pool){if(d.length>=20)break;if(d.filter(x=>x===c.id).length<Math.min(S.coll[c.id],MAXCOPY(c.id)))d.push(c.id)}
+  return d.sort(bySort);
+}
+
+/* ================= 対戦 ================= */
+let G=null,UID=1;
+const sleep=ms=>new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion:reduce)').matches?Math.min(ms,150):ms));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const CHOOSE=['eunit','aunit'];
+function mkP(name,av,deck){return{name,av,hp:20,max:0,mana:0,deck:shuffle(deck.slice()),hand:[],board:[],fat:0,hero:true}}
+function startGame(ri){
+  const r=RIVALS[ri];
+  G={ri,P:[mkP('あなた','私',S.deck),mkP(r.n,r.av,r.deck)],cur:0,busy:false,log:[],sel:null,tgt:null,over:false,turn:0};
+  G.P[0].idx=0;G.P[1].idx=1;
+  const first=Math.random()<.5?0:1;
+  for(let i=0;i<3;i++){draw(first,true);}
+  for(let i=0;i<4;i++){draw(1-first,true);}
+  log(first===0?'あなたの先攻です。後攻の相手は1枚多く引きます。':'相手の先攻です。後攻のあなたは1枚多く引きました。');
+  view='battle';
+  G.cur=first;startTurn(first);
+}
+function log(t){G.log.push(t);if(G.log.length>60)G.log.shift()}
+function key(t){return t.hero?'H'+t.idx:'u'+t.uid}
+function ownerOf(u){return G.P[0].board.includes(u)?0:G.P[1].board.includes(u)?1:-1}
+function draw(pi,silent){
+  const p=G.P[pi];
+  if(!p.deck.length){p.fat++;p.hp-=p.fat;fx(p,'-'+p.fat);log(`${p.name}：山札切れで${p.fat}ダメージ`);return}
+  const id=p.deck.pop();
+  if(p.hand.length>=8){log(`${p.name}：手札があふれて「${C[id].n}」を捨てた`);return}
+  p.hand.push({uid:UID++,id});
+}
+function startTurn(pi){
+  const p=G.P[pi];G.cur=pi;G.turn++;
+  p.max=Math.min(10,p.max+1);p.mana=p.max;
+  p.board.forEach(u=>{u.canAtk=true;u.sleep=false});
+  draw(pi);G.sel=null;G.tgt=null;
+  render();checkEnd();if(G.over)return;
+  banner(pi===0?'あなたのターン':'相手のターン');
+  if(pi===1)ai();
+}
+async function endTurn(){
+  if(G.over)return;
+  const p=G.P[G.cur];
+  p.board.forEach(u=>{if(u.kw.grow){u.a++;fx(u,'+1',true)}});
+  p.board.forEach(u=>u.canAtk=false);
+  G.sel=null;G.tgt=null;
+  render();await sleep(250);
+  startTurn(1-G.cur);
+}
+function mkUnit(id){const c=C[id];return{uid:UID++,id,a:c.a,h:c.h,mh:c.h,kw:Object.fromEntries((c.kw||[]).map(k=>[k,1])),canAtk:!!(c.kw||[]).includes('rush'),sleep:!(c.kw||[]).includes('rush')}}
+function targetsFor(pi,tg){
+  const me=G.P[pi],op=G.P[1-pi];
+  if(tg==='eunit')return op.board.slice();
+  if(tg==='aunit')return me.board.slice();
+  return [];
+}
+function needTarget(c){const f=(c.on||[]).find(f=>CHOOSE.includes(f.tg));return f?f.tg:null}
+function canPlay(pi,card){
+  const p=G.P[pi],c=C[card.id];
+  if(c.c>p.mana)return '学費が足りません';
+  if(c.t==='u'&&p.board.length>=5)return '盤面がいっぱいです';
+  if(c.t==='s'){const tg=needTarget(c);if(tg&&!targetsFor(pi,tg).length)return tg==='eunit'?'対象になる敵ユニットがいません':'対象になる味方ユニットがいません'}
+  return '';
+}
+function dmg(t,n){
+  if(n<=0)return;
+  if(!t.hero&&t.kw.shield){delete t.kw.shield;fx(t,'推薦で防いだ',true);return}
+  if(t.hero)t.hp-=n;else t.h-=n;
+  fx(t,'-'+n);
+}
+function heal(t,n){const b=t.hp;t.hp=Math.min(20,t.hp+n);if(t.hp>b)fx(t,'+'+(t.hp-b),true)}
+function resolve(pi,effs,target,srcUid){
+  const me=G.P[pi],op=G.P[1-pi];
+  for(const f of effs){
+    switch(f.e){
+      case 'dmg':{
+        let ts=f.tg==='eunit'?[target]:f.tg==='ehero'?[op]:f.tg==='eall'?op.board.slice():f.tg==='all'?[...me.board,...op.board]:f.tg==='enemies'?[...op.board,op]:[];
+        ts.filter(Boolean).forEach(t=>dmg(t,f.n));break}
+      case 'draw':for(let i=0;i<f.n;i++)draw(pi);break;
+      case 'heal':heal(me,f.n);break;
+      case 'self':dmg(me,f.n);break;
+      case 'buff':{
+        const ts=f.tg==='aunit'||f.tg==='same'?[target]:f.tg==='allies'?me.board.slice():f.tg==='others'?me.board.filter(u=>u.uid!==srcUid):[];
+        ts.filter(Boolean).forEach(u=>{u.a+=f.a;u.h+=f.h;u.mh+=f.h;fx(u,`+${f.a}/+${f.h}`,true)});break}
+      case 'kill':if(target){target.h=0;fx(target,'退学')}break;
+      case 'filter':op.board.filter(u=>u.a<=f.max).forEach(u=>{u.h=0;fx(u,'不合格')});break;
+      case 'bounce':if(target){const o=ownerOf(target),P=G.P[o];P.board.splice(P.board.indexOf(target),1);if(P.hand.length<8)P.hand.push({uid:UID++,id:target.id});fx(P,'浪人',true)}break;
+      case 'shield':if(target){target.kw.shield=1}break;
+      case 'ready':if(target){target.canAtk=true;target.sleep=false}break;
+    }
+  }
+}
+function cleanup(){
+  for(let guard=0;guard<10;guard++){
+    let any=false;
+    for(const pi of [0,1]){
+      const p=G.P[pi];const dead=p.board.filter(u=>u.h<=0);
+      if(!dead.length)continue;any=true;
+      p.board=p.board.filter(u=>u.h>0);
+      dead.forEach(u=>{log(`「${C[u.id].n}」が卒業した`);if(C[u.id].die)resolve(pi,C[u.id].die,null,u.uid)});
+    }
+    if(!any)break;
+  }
+}
+function checkEnd(){
+  if(G.over)return;
+  const [a,b]=G.P;
+  if(a.hp>0&&b.hp>0)return;
+  G.over=true;
+  const win=b.hp<=0&&a.hp>0,draw=a.hp<=0&&b.hp<=0;
+  const r=RIVALS[G.ri];
+  let gain=win?r.rew:30;
+  if(win){S.win++;if(!S.cleared.includes(G.ri)){S.cleared.push(G.ri);gain+=100}}else S.lose++;
+  S.coins+=gain;save();
+  setTimeout(()=>{
+    const o=dialog(`<div class="bigstamp" style="${win?'':'border-color:#888;color:#bbb'}">${win?'合格':draw?'引分':'不合格'}</div>
+<h2 style="text-align:center">${win?'勝利！':draw?'引き分け':'敗北…'}</h2>
+<p style="text-align:center">${win?`${r.n}に勝った。`:'次の試験に向けて、デッキを見直そう。'}<br><b style="color:var(--gold)">+${gain}コイン</b>${win&&gain>r.rew?'（初勝利ボーナス込み）':''}</p>
+<div class="row" style="justify-content:center"><button class="btn gold" id="again">もう一度</button><button class="btn" id="tohome">ホームへ</button><button class="btn" id="topack">パックを開ける</button></div>`,'',true);
+    o.querySelector('#again').onclick=()=>{o.remove();startGame(G.ri)};
+    o.querySelector('#tohome').onclick=()=>{o.remove();go('home')};
+    o.querySelector('#topack').onclick=()=>{o.remove();go('pack')};
+  },700);
+}
+async function playCard(pi,handUid,target){
+  const p=G.P[pi];const i=p.hand.findIndex(h=>h.uid===handUid);if(i<0)return;
+  const card=p.hand[i],c=C[card.id];
+  if(canPlay(pi,card))return;
+  p.mana-=c.c;p.hand.splice(i,1);
+  log(`${p.name}：「${c.n}」${c.t==='u'?'を送り出した':'を使った'}${target?`（→${target.hero?target.name:C[target.id].n}）`:''}`);
+  let u=null;
+  if(c.t==='u'){u=mkUnit(card.id);p.board.push(u)}
+  if(c.on)resolve(pi,c.on,target,u&&u.uid);
+  cleanup();G.sel=null;G.tgt=null;render();checkEnd();
+}
+function attackTargets(pi){
+  const op=G.P[1-pi];const t=op.board.filter(u=>u.kw.taunt);
+  return t.length?t:[...op.board,op];
+}
+async function attack(pi,u,t){
+  if(!u.canAtk)return;
+  u.canAtk=false;
+  await lunge(key(u),key(t));
+  log(`「${C[u.id].n}」が${t.hero?t.name:'「'+C[t.id].n+'」'}を攻撃`);
+  if(t.hero)dmg(t,u.a);else{const ta=t.a;dmg(t,u.a);dmg(u,ta)}
+  cleanup();G.sel=null;G.tgt=null;render();checkEnd();
+}
+
+/* ---- 描画 ---- */
+let pendingFx=[];
+function fx(t,text,good){pendingFx.push({k:key(t),text,good})}
+function flushFx(){
+  const list=pendingFx;pendingFx=[];
+  list.forEach((f,i)=>{
+    const el=document.querySelector(`[data-k="${f.k}"]`);if(!el)return;
+    const r=el.getBoundingClientRect();
+    const d=document.createElement('div');d.className='float'+(f.good?' heal':'');d.textContent=f.text;
+    d.style.left=(r.left+r.width/2-20)+'px';d.style.top=(r.top+r.height/3)+'px';d.style.animationDelay=(i*60)+'ms';
+    if(f.text.length>3)d.style.fontSize='18px';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),1200);
+    if(!f.good){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+  });
+}
+async function lunge(fromK,toK){
+  const a=document.querySelector(`[data-k="${fromK}"]`),b=document.querySelector(`[data-k="${toK}"]`);
+  if(!a||!b||!a.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();
+  const dx=(rb.left+rb.width/2)-(ra.left+ra.width/2),dy=(rb.top+rb.height/2)-(ra.top+ra.height/2);
+  a.style.zIndex=20;a.style.position='relative';
+  await a.animate([{transform:'none'},{transform:`translate(${dx*.7}px,${dy*.7}px) scale(1.08)`},{transform:'none'}],{duration:380,easing:'ease-in-out'}).finished.catch(()=>{});
+}
+function banner(t){const b=document.createElement('div');b.className='banner';b.textContent=t;document.body.appendChild(b);setTimeout(()=>b.remove(),1150)}
+function tokHTML(u,pi){
+  const c=C[u.id];const k=key(u);
+  const my=pi===0&&G.cur===0&&!G.busy;
+  const cls=['tok',u.kw.taunt?'taunt':'',u.kw.shield?'shield':'',
+    my&&u.canAtk&&!G.tgt?'ready':'',u.sleep&&pi===0?'sleep':'',
+    G.tgt&&G.tgt.valid.has(k)?(G.tgt.good?'tga':'tg'):'',G.sel&&G.sel.k===k?'sel':''].join(' ');
+  const kws=[u.kw.grow?'成長':'',u.kw.shield?'推薦':'',u.kw.taunt?'名門':''].filter(Boolean);
+  return `<button class="${cls}" data-k="${k}" aria-label="${c.n} 学力${u.a} 単位${u.h}">
+<div class="ta">${art(c)}</div>${kws.length?`<div class="kws">${kws.map(x=>`<span>${x}</span>`).join('')}</div>`:''}
+<div class="st a">${u.a}</div><div class="st h ${u.h<u.mh?'hurt':''}">${u.h}</div></button>`;
+}
+function heroHTML(pi){
+  const p=G.P[pi];const k='H'+pi;
+  const tg=G.tgt&&G.tgt.valid.has(k);
+  return `<div class="hero ${tg?'tg':''}" data-k="${k}" ${tg?'role="button" tabindex="0"':''}>
+<div class="av">${p.av}</div><div class="who"><b>${p.name}</b><small>山札 ${p.deck.length}・手札 ${p.hand.length}</small></div>
+<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px"><span class="mtxt">学費 ${p.mana}/${p.max}</span><div class="mana">${[...Array(p.max)].map((_,i)=>`<i class="${i<p.mana?'f':''}"></i>`).join('')}</div></div>
+<div class="lp"><small>人生</small>${Math.max(0,p.hp)}</div></div>`;
+}
+function infoFor(sel){
+  if(!sel)return null;
+  if(sel.hand!=null){const h=G.P[0].hand.find(h=>h.uid===sel.hand);return h?{c:C[h.id],hand:h}:null}
+  for(const pi of [0,1]){const u=G.P[pi].board.find(u=>key(u)===sel.k);if(u)return{c:C[u.id],u,pi}}
+  return null;
+}
+function unitCardHTML(inf){
+  if(!inf.u)return cardHTML(inf.c);
+  const c=Object.assign({},inf.c,{a:inf.u.a,h:inf.u.h,kw:Object.keys(inf.u.kw)});
+  return cardHTML(c);
+}
+function render(){
+  if(view!=='battle'||!G)return;
+  const [me,op]=G.P;const myTurn=G.cur===0&&!G.busy&&!G.over;
+  const inf=infoFor(G.sel);
+  let sheet='';
+  if(inf&&!G.tgt){
+    let side='';
+    if(inf.hand){const why=myTurn?canPlay(0,inf.hand):'相手のターンです';
+      side=`<p>${inf.c.t==='u'?'学校カード':'イベントカード'}・学費 ${inf.c.c}</p>${why?`<p class="why">${why}</p>`:''}<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn gold" id="use" ${why?'disabled':''}>${inf.c.t==='u'?'出す':'使う'}</button><button class="btn" id="cx">閉じる</button></div>`}
+    else{side=`<p>${inf.pi===0?'味方':'敵'}のユニット</p>${inf.pi===0&&myTurn&&!inf.u.canAtk?`<p class="why">${inf.u.sleep?'出したターンは攻撃できません':'このターンはもう攻撃しました'}</p>`:''}<button class="btn" id="cx">閉じる</button>`}
+    sheet=`<div class="sheet">${unitCardHTML(inf)}<div class="side">${side}</div></div>`;
+  }
+  const tbar=G.tgt?`<div class="tbar"><span>${G.tgt.msg}</span><button class="btn" id="tcx">やめる</button></div>`:'';
+  app.innerHTML=`<div class="battle"><div class="field">
+${heroHTML(1)}
+<div class="board" aria-label="相手の盤面">${op.board.map(u=>tokHTML(u,1)).join('')||'<span class="note">相手の盤面は空です</span>'}</div>
+<div class="mid"><div class="log1">${G.log[G.log.length-1]||''}</div><button class="btn ${myTurn?'turn-me':''}" id="end" ${myTurn?'':'disabled'}>${myTurn?'ターン終了':'相手の番…'}</button><button class="btn" id="quit" aria-label="対戦をやめる">×</button></div>
+<div class="board me" aria-label="あなたの盤面">${me.board.map(u=>tokHTML(u,0)).join('')||'<span class="note">手札から学校を出そう</span>'}</div>
+${heroHTML(0)}
+<div class="hand">${me.hand.map(h=>{const c=C[h.id];const ok=myTurn&&!canPlay(0,h);return cardHTML(c,{mini:true,cls:(ok?'ok ':'')+(G.sel&&G.sel.hand===h.uid?'sel':''),attr:`data-h="${h.uid}" role="button" tabindex="0"`})}).join('')}</div>
+</div>
+<aside class="side-panel"><div class="info">${inf?unitCardHTML(inf):'<p class="note">カードをタップすると、ここに詳しく出ます。</p>'}</div>
+<div class="log">${G.log.slice().reverse().map(l=>`<p>${l}</p>`).join('')}</div></aside></div>${sheet}${tbar}`;
+  bind();flushFx();
+}
+function bind(){
+  const myTurn=G.cur===0&&!G.busy&&!G.over;
+  app.querySelectorAll('[data-h]').forEach(el=>el.onclick=()=>{G.sel={hand:+el.dataset.h};G.tgt=null;render()});
+  app.querySelectorAll('[data-k]').forEach(el=>el.onclick=(e)=>{e.stopPropagation();clickK(el.dataset.k)});
+  const q=id=>document.getElementById(id);
+  q('end').onclick=()=>{if(myTurn)endTurn()};
+  q('quit').onclick=()=>{const o=dialog(`<h2>対戦をやめる？</h2><p>途中でやめると負けになります。</p><div class="row"><button class="btn gold" id="qy">やめる</button><button class="btn" data-close>続ける</button></div>`);
+    o.querySelector('#qy').onclick=()=>{o.remove();if(!G.over){G.P[0].hp=0;checkEnd()}}};
+  if(q('cx'))q('cx').onclick=()=>{G.sel=null;render()};
+  if(q('tcx'))q('tcx').onclick=()=>{G.tgt=null;render()};
+  if(q('use'))q('use').onclick=()=>{
+    const h=G.P[0].hand.find(h=>h.uid===G.sel.hand);if(!h)return;
+    const c=C[h.id],tg=needTarget(c);
+    const valid=tg?targetsFor(0,tg):[];
+    if(tg&&valid.length){G.tgt={type:'play',hand:h.uid,valid:new Set(valid.map(key)),good:tg==='aunit',msg:tg==='aunit'?'味方ユニットを選んでください':'敵ユニットを選んでください'};render()}
+    else playCard(0,h.uid,null);
+  };
+}
+function findK(k){
+  if(k==='H0')return G.P[0];if(k==='H1')return G.P[1];
+  for(const p of G.P){const u=p.board.find(u=>key(u)===k);if(u)return u}
+  return null;
+}
+async function clickK(k){
+  const myTurn=G.cur===0&&!G.busy&&!G.over;
+  if(G.tgt){
+    if(!G.tgt.valid.has(k)||!myTurn)return;
+    const t=findK(k);const T=G.tgt;G.tgt=null;
+    if(T.type==='play')await playCard(0,T.hand,t);
+    else{G.busy=true;const u=findK(T.from);if(u)await attack(0,u,t);G.busy=false;render()}
+    return;
+  }
+  if(k[0]==='H')return;
+  const t=findK(k);if(!t)return;
+  G.sel={k};
+  if(myTurn&&G.P[0].board.includes(t)&&t.canAtk){
+    const v=attackTargets(0);
+    G.tgt={type:'atk',from:k,valid:new Set(v.map(key)),good:false,msg:`「${C[t.id].n}」の攻撃先を選んでください`};
+  }
+  render();
+}
+
+/* ---- 相手のAI ---- */
+function scorePlay(pi,card){
+  const p=G.P[pi],op=G.P[1-pi],c=C[card.id];
+  let s=c.c*2+RAR.indexOf(c.r);
+  for(const f of c.on||[]){
+    if(f.e==='draw'&&p.hand.length>6)s-=4;
+    if(f.e==='heal'&&c.t==='s'&&p.hp>14)s-=20;
+    if(f.e==='self'&&p.hp<=4)s-=50;
+    if(f.e==='dmg'&&(f.tg==='eall'||f.tg==='all')){
+      const kill=x=>x.filter(u=>u.h<=f.n&&!u.kw.shield).reduce((a,u)=>a+C[u.id].c,0);
+      const v=kill(op.board)-(f.tg==='all'?kill(p.board):0);if(c.t==='s'&&v<3)s-=30;else s+=v;
+    }
+    if(f.e==='filter'){const v=op.board.filter(u=>u.a<=f.max).reduce((a,u)=>a+C[u.id].c,0);if(v<4)s-=30;else s+=v}
+    if(f.e==='buff'&&f.tg==='allies'&&p.board.length<2)s-=20;
+    if(f.e==='bounce'&&!op.board.some(u=>C[u.id].c>=3))s-=20;
+    if(f.e==='kill'&&c.t==='s'&&!op.board.some(u=>u.a>=4))s-=20;
+  }
+  return s;
+}
+function pickTarget(pi,c){
+  const tg=needTarget(c);if(!tg)return null;
+  const ts=targetsFor(pi,tg);if(!ts.length)return null;
+  const f=c.on.find(f=>CHOOSE.includes(f.tg));
+  if(tg==='aunit')return ts.sort((a,b)=>(b.canAtk-a.canAtk)||(b.a-a.a))[0];
+  if(f.e==='dmg'){const k=ts.filter(u=>u.h<=f.n&&!u.kw.shield).sort((a,b)=>b.a-a.a||C[b.id].c-C[a.id].c);if(k.length)return k[0];return ts.sort((a,b)=>b.a-a.a)[0]}
+  return ts.sort((a,b)=>(b.a+b.h)-(a.a+a.h))[0];
+}
+async function ai(){
+  G.busy=true;render();await sleep(900);
+  const pi=1,p=G.P[pi];
+  for(let n=0;n<10&&!G.over;n++){
+    const opts=p.hand.filter(h=>!canPlay(pi,h)).map(h=>({h,s:scorePlay(pi,h)})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s);
+    if(!opts.length)break;
+    const h=opts[0].h;
+    await playCard(pi,h.uid,pickTarget(pi,C[h.id]));
+    await sleep(800);
+  }
+  for(let n=0;n<8&&!G.over;n++){
+    const u=p.board.find(u=>u.canAtk&&u.a>0);if(!u)break;
+    const op=G.P[0],ts=attackTargets(pi);let t;
+    const taunts=op.board.filter(x=>x.kw.taunt);
+    const totalAtk=p.board.filter(x=>x.canAtk).reduce((a,x)=>a+x.a,0);
+    if(taunts.length){t=taunts.filter(x=>x.h<=u.a&&!x.kw.shield).sort((a,b)=>b.a-a.a)[0]||taunts.sort((a,b)=>a.h-b.h)[0]}
+    else if(totalAtk>=op.hp)t=op;
+    else{
+      const good=ts.filter(x=>!x.hero&&(x.h<=u.a&&!x.kw.shield)&&(x.a<u.h||C[x.id].c>=C[u.id].c)&&(x.a>=2||x.kw.grow)).sort((a,b)=>C[b.id].c-C[a.id].c);
+      t=good[0]||op;
+    }
+    G.sel=null;await attack(pi,u,t);await sleep(650);
+  }
+  G.busy=false;
+  if(!G.over)endTurn();
+}
+
+addEventListener('resize',()=>{if(view==='battle')render()});
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){const o=document.querySelector('.over');if(o&&!(view==='battle'&&G&&G.over))o.remove();else if(G&&view==='battle'){G.tgt=null;G.sel=null;render()}}
+  if((e.key==='Enter'||e.key===' ')&&e.target.matches('[data-h],.hero[role=button]')){e.preventDefault();e.target.click()}
+});
+go('home');
+}
+</script>
+</body>
+</html>

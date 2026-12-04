@@ -5,7 +5,7 @@ name: Shogi Pages
 
 on:
   push:
-    paths: ["shogi/**", ".github/workflows/shogi-pages.yml"]
+    paths: ["shogi/**", "gakureki/**", ".github/workflows/shogi-pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -38,6 +38,7 @@ jobs:
         run: |
           mkdir -p _site/shogi
           cp index.html _site/
+          mkdir -p _site/gakureki && cp gakureki/index.html _site/gakureki/
           cp -r shogi/dist/. _site/shogi/
       - uses: actions/upload-pages-artifact@v3
         with:
