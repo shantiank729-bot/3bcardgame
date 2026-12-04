@@ -248,21 +248,46 @@ const CARDS=[
  {id:'u11',n:'駅前ITカレッジ',k:'voc',g:'電',t:'u',c:3,a:3,h:2,r:'N',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'即戦力を名乗る。'},
  {id:'u12',n:'国立あおば高専',k:'voc',g:'葉',t:'u',c:3,a:2,h:4,r:'R',kw:['grow'],fl:'ロボコンで鍛えた実装力。'},
  {id:'u13',n:'さくら短期大学',k:'voc',g:'桜',t:'u',c:2,a:2,h:2,r:'N',die:[{e:'draw',n:1}],fl:'2年で駆け抜ける。'},
- {id:'u14',n:'ひかり通信制大学',k:'univ',g:'光',t:'u',c:1,a:1,h:1,r:'N',die:[{e:'heal',n:2}],fl:'どこでも教室。'},
- {id:'u15',n:'新設 みらい大学',k:'univ',g:'未',t:'u',c:4,a:4,h:4,r:'N',fl:'歴史はこれから作る。'},
- {id:'u16',n:'まなびや生涯大学',k:'univ',g:'学',t:'u',c:3,a:1,h:5,r:'N',kw:['taunt'],fl:'学びに年齢制限はない。'},
- {id:'u17',n:'国立 山並大学',k:'univ',g:'山',t:'u',c:5,a:4,h:6,r:'R',kw:['taunt'],fl:'地元では最強の看板。'},
- {id:'u18',n:'はやて体育大学',k:'univ',g:'疾',t:'u',c:5,a:6,h:3,r:'R',kw:['rush'],fl:'返事の声がとにかく大きい。'},
- {id:'u19',n:'私立 錦城大学',k:'univ',g:'錦',t:'u',c:5,a:5,h:4,r:'SR',on:[{e:'dmg',n:3,tg:'eunit'}],fl:'OBの数で押し切る。'},
- {id:'u20',n:'くろがね工科大学',k:'univ',g:'鉄',t:'u',c:5,a:3,h:6,r:'SR',kw:['taunt','grow'],fl:'研究室に住んでいる。'},
- {id:'u21',n:'あおい芸術大学',k:'univ',g:'藝',t:'u',c:4,a:2,h:5,r:'SR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'倍率は医学部より高い。'},
- {id:'u22',n:'はなみずき医科大学',k:'univ',g:'医',t:'u',c:6,a:4,h:6,r:'SR',on:[{e:'heal',n:5}],fl:'6年間、国家試験だけを見つめる。'},
+ {id:'u14',n:'通信制の大学',k:'univ',g:'通',t:'u',c:1,a:1,h:1,r:'N',die:[{e:'heal',n:2}],fl:'どこでも教室。'},
+ {id:'u15',n:'新設の大学',k:'univ',g:'新',t:'u',c:4,a:4,h:4,r:'N',fl:'歴史はこれから作る。'},
+ {id:'u16',n:'生涯学習の大学',k:'univ',g:'生',t:'u',c:3,a:1,h:5,r:'N',kw:['taunt'],fl:'学びに年齢制限はない。'},
  {id:'u23',n:'大学院 修士課程',k:'grad',g:'修',t:'u',c:4,a:3,h:4,r:'R',on:[{e:'buff',a:2,h:2,tg:'aunit'}],fl:'2年で研究者の入口へ。'},
  {id:'u24',n:'大学院 博士課程',k:'grad',g:'博',t:'u',c:6,a:2,h:8,r:'SR',kw:['taunt','grow'],fl:'「あと1年」が5年続く。'},
- {id:'u25',n:'京洛大学',k:'univ',g:'洛',t:'u',c:7,a:6,h:6,r:'SSR',on:[{e:'draw',n:2}],fl:'自由の学風。単位は自己責任。'},
- {id:'u26',n:'ハーバー工科大学',k:'world',g:'工',t:'u',c:7,a:5,h:5,r:'SSR',on:[{e:'dmg',n:2,tg:'eall'}],fl:'海の向こうのテック名門。'},
- {id:'u27',n:'国立 帝都大学',k:'univ',g:'帝',t:'u',c:8,a:7,h:7,r:'UR',kw:['taunt','shield'],on:[{e:'kill',tg:'eunit'}],fl:'この国の頂点に立つ、緋色の門。'},
- {id:'u28',n:'アイヴィー大学',k:'world',g:'蔦',t:'u',c:9,a:8,h:8,r:'UR',kw:['rush','shield'],fl:'世界の頂点。学費も頂点。'},
+ {id:'tk1',n:'付属高校',k:'high',g:'付',t:'u',c:1,a:1,h:1,r:'N',tok:1,fl:'系列の大学から出てきた付属校。'},
+ /* ---- 実在の大学（強さ・能力はゲーム上の演出） ---- */
+ {id:'j01',n:'東京大学',k:'univ',g:'東',col:'#3d8fc6',t:'u',c:8,a:7,h:7,r:'UR',kw:['taunt','shield'],on:[{e:'kill',tg:'eunit'}],fl:'1877年創立。本郷の赤門は加賀藩邸の御守殿門。'},
+ {id:'j02',n:'京都大学',k:'univ',g:'京',col:'#14336b',t:'u',c:7,a:6,h:6,r:'SSR',on:[{e:'draw',n:2}],fl:'1897年創立。「自由の学風」を掲げる。'},
+ {id:'j03',n:'東京科学大学',k:'univ',g:'科',col:'#1f4e9c',t:'u',c:7,a:5,h:6,r:'SSR',kw:['grow'],on:[{e:'heal',n:4}],fl:'2024年10月、東京工業大学と東京医科歯科大学が統合して誕生。'},
+ {id:'j04',n:'早稲田大学',k:'univ',g:'早',col:'#8b1a3a',t:'u',c:6,a:5,h:5,r:'SSR',on:[{e:'dmg',n:3,tg:'eunit'}],fl:'1882年、大隈重信が東京専門学校として創立。'},
+ {id:'j05',n:'慶應義塾大学',k:'univ',g:'慶',col:'#0b2b6b',t:'u',c:6,a:4,h:6,r:'SSR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'1858年、福澤諭吉が開いた蘭学塾に始まる。'},
+ {id:'j06',n:'大阪大学',k:'univ',g:'阪',col:'#2a5caa',t:'u',c:6,a:5,h:5,r:'SR',on:[{e:'heal',n:4}],fl:'源流は1838年、緒方洪庵が開いた適塾。'},
+ {id:'j07',n:'東北大学',k:'univ',g:'東北',col:'#5b2a86',t:'u',c:5,a:4,h:5,r:'SR',on:[{e:'buff',a:2,h:2,tg:'aunit'}],fl:'1913年、「門戸開放」を掲げて初めて女子学生を受け入れた。'},
+ {id:'j08',n:'名古屋大学',k:'univ',g:'名',col:'#2f6b3a',t:'u',c:6,a:4,h:6,r:'SR',kw:['grow'],on:[{e:'draw',n:1}],fl:'ノーベル賞受賞者を何人も輩出している。'},
+ {id:'j09',n:'北海道大学',k:'univ',g:'北',col:'#1d6b48',t:'u',c:5,a:3,h:6,r:'SR',kw:['grow'],fl:'前身は1876年の札幌農学校。「Boys, be ambitious」。'},
+ {id:'j10',n:'九州大学',k:'univ',g:'九',col:'#6b1a2a',t:'u',c:5,a:4,h:5,r:'SR',kw:['taunt'],on:[{e:'heal',n:2}],fl:'1911年創立。九州の旧帝大。'},
+ {id:'j11',n:'一橋大学',k:'univ',g:'橋',col:'#8a1c2b',t:'u',c:5,a:4,h:4,r:'SR',on:[{e:'dmg',n:2,tg:'ehero'}],fl:'源流は1875年の商法講習所。商学・経済の名門。'},
+ {id:'j12',n:'東京藝術大学',k:'univ',g:'藝',col:'#3a3a3a',t:'u',c:5,a:2,h:6,r:'SR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'音楽と美術の最高峰。入試倍率の高さでも知られる。'},
+ {id:'j13',n:'上智大学',k:'univ',g:'智',col:'#7a1b2c',t:'u',c:4,a:3,h:4,r:'SR',on:[{e:'draw',n:1}],fl:'1913年創立。四谷キャンパスは国際色ゆたか。'},
+ {id:'j14',n:'国際基督教大学',k:'univ',g:'ICU',col:'#1d3f7a',t:'u',c:4,a:2,h:5,r:'SR',kw:['shield'],on:[{e:'draw',n:1}],fl:'1953年開学。授業の多くが英語で行われる。'},
+ {id:'j15',n:'防衛大学校',k:'univ',g:'防',col:'#24375c',t:'u',c:5,a:4,h:5,r:'SR',kw:['taunt','shield'],fl:'学費はかからず、在学中から手当が出る。'},
+ {id:'j16',n:'神戸大学',k:'univ',g:'神戸',col:'#1e3f7a',t:'u',c:4,a:4,h:4,r:'R',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'源流は1902年の神戸高等商業学校。'},
+ {id:'j17',n:'筑波大学',k:'univ',g:'筑',col:'#5a2b82',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'1973年、東京教育大学を母体に開学。'},
+ {id:'j18',n:'明治大学',k:'univ',g:'明',col:'#3b2a6b',t:'u',c:4,a:4,h:3,r:'R',kw:['rush'],fl:'1881年、明治法律学校として創立。'},
+ {id:'j19',n:'青山学院大学',k:'univ',g:'青',col:'#1b5a8a',t:'u',c:3,a:3,h:2,r:'R',kw:['rush'],fl:'箱根駅伝の優勝常連校。'},
+ {id:'j20',n:'立教大学',k:'univ',g:'教',col:'#5a1f6b',t:'u',c:3,a:2,h:4,r:'R',on:[{e:'heal',n:2}],fl:'1874年、ウィリアムズ主教が築地に開いた私塾に始まる。'},
+ {id:'j21',n:'中央大学',k:'univ',g:'中',col:'#1f3f8a',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'1885年、英吉利法律学校として創立。法曹界の名門。'},
+ {id:'j22',n:'法政大学',k:'univ',g:'法',col:'#e08a1c',t:'u',c:3,a:3,h:3,r:'R',die:[{e:'draw',n:1}],fl:'1880年の東京法学社に始まる。'},
+ {id:'j23',n:'同志社大学',k:'univ',g:'同',col:'#5b2a6e',t:'u',c:4,a:3,h:5,r:'R',on:[{e:'heal',n:3}],fl:'1875年、新島襄が創立。'},
+ {id:'j24',n:'立命館大学',k:'univ',g:'命',col:'#8b1a2e',t:'u',c:4,a:4,h:3,r:'R',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'1869年、西園寺公望の私塾「立命館」に始まる。'},
+ {id:'j25',n:'関西大学',k:'univ',g:'関',col:'#2a3f7a',t:'u',c:3,a:3,h:3,r:'R',die:[{e:'heal',n:2}],fl:'1886年、関西法律学校として創立。'},
+ {id:'j26',n:'関西学院大学',k:'univ',g:'関学',col:'#2a4f8a',t:'u',c:4,a:2,h:5,r:'R',on:[{e:'buff',a:1,h:2,tg:'aunit'}],fl:'スクールモットーは「Mastery for Service」。'},
+ {id:'j27',n:'日本大学',k:'univ',g:'日',col:'#b0182a',t:'u',c:5,a:4,h:4,r:'R',on:[{e:'summon',id:'tk1',n:1}],fl:'学生数は国内最大規模。付属校も数多い。'},
+ {id:'j28',n:'近畿大学',k:'univ',g:'近',col:'#1a3f8a',t:'u',c:4,a:3,h:4,r:'R',kw:['grow'],fl:'2002年、クロマグロの完全養殖に世界で初めて成功。'},
+ {id:'w01',n:'ハーバード大学',k:'world',g:'H',col:'#a51c30',t:'u',c:9,a:8,h:8,r:'UR',kw:['rush','shield'],fl:'1636年創立、アメリカ最古の高等教育機関。'},
+ {id:'w02',n:'オックスフォード大学',k:'world',g:'Ox',col:'#002147',t:'u',c:8,a:6,h:8,r:'UR',on:[{e:'buff',a:1,h:1,tg:'others'},{e:'draw',n:1}],fl:'英語圏最古の大学。11世紀末には教育が行われていた。'},
+ {id:'w03',n:'マサチューセッツ工科大学',k:'world',g:'MIT',col:'#8a1538',t:'u',c:7,a:5,h:5,r:'SSR',on:[{e:'dmg',n:2,tg:'eall'}],fl:'工学の聖地。学生のいたずら「ハック」も名物。'},
+ {id:'w04',n:'スタンフォード大学',k:'world',g:'S',col:'#8c1515',t:'u',c:7,a:6,h:5,r:'SSR',kw:['rush'],on:[{e:'draw',n:1}],fl:'シリコンバレーの中心にある。'},
+ {id:'w05',n:'ケンブリッジ大学',k:'world',g:'Cam',col:'#3f7f6c',t:'u',c:7,a:5,h:7,r:'SSR',kw:['taunt'],on:[{e:'draw',n:1}],fl:'1209年、オックスフォードを離れた学者たちが創った。'},
  {id:'s1',n:'一夜漬け',k:'ev',g:'夜',t:'s',c:0,r:'N',on:[{e:'draw',n:1},{e:'self',n:1}],fl:'朝にはもう忘れている。'},
  {id:'s2',n:'赤本',k:'ev',g:'赤',t:'s',c:2,r:'N',on:[{e:'draw',n:2}],fl:'過去は繰り返す。'},
  {id:'s3',n:'模試A判定',k:'ev',g:'Ａ',t:'s',c:1,r:'N',on:[{e:'buff',a:2,h:1,tg:'aunit'}],fl:'本番とは別物。'},
@@ -279,13 +304,15 @@ const CARDS=[
  {id:'s14',n:'ノーベル賞',k:'ev',g:'賞',t:'s',c:8,r:'UR',on:[{e:'dmg',n:3,tg:'enemies'}],fl:'ストックホルムから電話が来た。'}
 ];
 const C=Object.fromEntries(CARDS.map(c=>[c.id,c]));
-const N_IDS=CARDS.filter(c=>c.r==='N').map(c=>c.id);
+const COLL=CARDS.filter(c=>!c.tok);
+const N_IDS=COLL.filter(c=>c.r==='N').map(c=>c.id);
 const xn=(o)=>Object.entries(o).flatMap(([id,n])=>Array(n).fill(id));
 const STARTER=xn({u1:2,u2:2,u3:2,u5:2,u7:2,u10:2,u11:2,u15:2,s2:2,s4:2});
 const RIVALS=[
  {n:'ゆるふわ短大生 ミナミ',av:'南',lv:1,rew:100,txt:'のんびり屋。ふつうのカードが中心。まずはここから。',deck:xn({u1:2,u2:2,u3:2,u5:2,u7:2,u11:2,u13:2,u15:2,s2:2,s4:2})},
- {n:'受験の鬼 鬼頭先生',av:'鬼',lv:2,rew:150,txt:'名門で守りを固め、高専で育てる堅実派。',deck:xn({u2:2,u4:2,u6:2,u8:2,u9:2,u12:2,u17:2,u23:1,s3:2,s4:1,s6:1,s9:1})},
- {n:'帝都大学 学長',av:'帝',lv:3,rew:200,txt:'頂点の学府を率いる最難関。学歴フィルターに注意。',deck:xn({u1:1,u4:2,u6:2,u12:2,u19:2,u20:1,u22:1,u24:1,u25:1,u27:1,s4:2,s11:1,s12:2,s13:1})}
+ {n:'受験の鬼 鬼頭先生',av:'鬼',lv:2,rew:150,txt:'MARCHと名門高校で守りを固める堅実派。',deck:xn({u2:2,u4:2,u6:2,j18:2,u9:2,u12:2,j21:2,u23:1,s3:2,s4:1,s6:1,s9:1})},
+ {n:'旧帝大の総長 赤門先生',av:'赤',lv:3,rew:200,txt:'東大・京大・早慶を率いる最難関。学歴フィルターに注意。',deck:xn({u4:2,u6:2,u12:2,j04:1,j05:1,j02:1,j01:1,j06:1,j08:1,j07:2,s4:2,s11:1,s12:2,s13:1})},
+ {n:'留学帰りのエマ',av:'Ｅ',lv:4,rew:250,txt:'ハーバードにオックスフォード。世界の名門で押し切る裏ボス。',deck:xn({u2:2,u8:2,j19:2,j13:2,j14:2,w03:1,w04:1,w05:1,w01:1,w02:1,s5:1,s7:2,s8:2})}
 ];
 const MAXCOPY=c=>C[c].r==='UR'?1:2;
 
@@ -294,6 +321,9 @@ const KEY='gakureki-tcg-v1';
 let S;
 function fresh(){const coll={};N_IDS.forEach(id=>coll[id]=2);return{coins:300,coll,deck:STARTER.slice(),win:0,lose:0,cleared:[],packs:0}}
 try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){S=fresh()}
+// 旧バージョンの架空大学カードを取り除く（持っていた分はコインに換える）
+{let refund=0;for(const id of Object.keys(S.coll)){if(!C[id]||C[id].tok){refund+=S.coll[id]*30;delete S.coll[id]}}
+ if(refund){S.coins+=refund;S.deck=S.deck.filter(id=>C[id]&&!C[id].tok);if(S.deck.length<20)S.deck=STARTER.slice();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ================= 絵 ================= */
@@ -309,7 +339,8 @@ function crestShape(sh,fg){
   }
 }
 function art(c){
-  const k=CAT[c.k],ev=c.t==='s';
+  const k0=CAT[c.k],ev=c.t==='s';
+  const k=c.col?{...k0,fg:c.col,bg:`color-mix(in srgb,${c.col} 22%,#fff)`}:k0;
   const gy=c.k==='cap'||k.sh==='cap'?51:k.sh==='crown'?55:k.sh==='doc'?50:47;
   const gc=ev?k.fg:'#fff';
   let bld='';
@@ -321,9 +352,9 @@ function art(c){
     bld=[...Array(8)].map((_,i)=>`<path d="M${i*14-4} 100 L${i*14+6} 80" stroke="${k.fg}" stroke-width="3" opacity=".12"/>`).join('');
   }
   return `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-<rect width="100" height="100" fill="${k.bg}"/><circle cx="50" cy="40" r="44" fill="#fff" opacity=".35"/><circle cx="50" cy="40" r="30" fill="#fff" opacity=".3"/>
+<rect width="100" height="100" style="fill:${k.bg}"/><circle cx="50" cy="40" r="44" fill="#fff" opacity=".35"/><circle cx="50" cy="40" r="30" fill="#fff" opacity=".3"/>
 ${bld}${crestShape(k.sh,k.fg)}
-<text x="50" y="${gy}" text-anchor="middle" dominant-baseline="middle" font-family="Zen Antique Soft,serif" font-size="${c.g.length>1?13:20}" fill="${gc}">${c.g}</text></svg>`;
+<text x="50" y="${gy}" text-anchor="middle" dominant-baseline="middle" font-family="Zen Antique Soft,serif" font-size="${c.g.length>2?11:c.g.length>1?14:20}" fill="${gc}">${c.g}</text></svg>`;
 }
 function effText(f,unit){
   const ab=(f)=>`+${f.a}/+${f.h}`;
@@ -338,6 +369,7 @@ function effText(f,unit){
     case 'bounce':return '敵ユニット1体を相手の手札に戻す';
     case 'shield':return '味方ユニット1体に<b>推薦</b>を与え';
     case 'ready':return '味方ユニット1体をもう一度攻撃できるようにし';
+    case 'summon':return `学力${C[f.id].a}・単位${C[f.id].h}の「${C[f.id].n}」を${f.n}体出す`;
   }
 }
 function rulesText(c){
@@ -363,22 +395,22 @@ ${o.locked?'<div class="q">？</div>':''}</div>`;
 const app=document.getElementById('app');
 let view='home';
 function go(v,arg){view=v;window.scrollTo(0,0);({home,rivals,pack,dex,deck}[v]||home)(arg)}
-const owned=()=>CARDS.filter(c=>S.coll[c.id]).length;
+const owned=()=>COLL.filter(c=>S.coll[c.id]).length;
 const coinHTML=()=>`<span class="coin"><i></i>${S.coins}</span>`;
 function top(title){return `<div class="top"><button class="btn" data-go="home">← ホーム</button><h2>${title}</h2>${coinHTML()}</div>`}
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
 
 function home(){
-  const show=['u27','u25','u19'].map(id=>C[id]);
+  const show=['w01','j02','j01'].map(id=>C[id]);
   app.innerHTML=`<div class="wrap"><div class="home"><div>
 <h1 class="logo">学歴トレカ<small>名門バトル</small></h1>
-<p class="lead">幼稚園から海外の名門まで、学校がカードになった。学費をやりくりして学校を送り出し、相手の人生ポイントを0にしたら勝ち。勝ってコインを集め、パックで帝都大学を引き当てよう。</p>
-<div class="stats">${coinHTML()}<span class="coin">図鑑 ${owned()}/${CARDS.length}</span><span class="coin">${S.win}勝 ${S.lose}敗</span></div>
+<p class="lead">幼稚園から東大・京大・早慶、ハーバードまで、学校がカードになった。学費をやりくりして学校を送り出し、相手の人生ポイントを0にしたら勝ち。勝ってコインを集め、パックで東京大学を引き当てよう。</p>
+<div class="stats">${coinHTML()}<span class="coin">図鑑 ${owned()}/${COLL.length}</span><span class="coin">${S.win}勝 ${S.lose}敗</span></div>
 <div class="menu">
 <button class="btn gold" data-go="rivals">対戦する <span>相手を選ぶ</span></button>
 <button class="btn" data-go="pack">パックを開ける <span>1パック100コイン</span></button>
 <button class="btn" data-go="deck">デッキ編成 <span>20枚</span></button>
-<button class="btn" data-go="dex">カード図鑑 <span>${Math.round(owned()/CARDS.length*100)}%</span></button>
+<button class="btn" data-go="dex">カード図鑑 <span>${Math.round(owned()/COLL.length*100)}%</span></button>
 <button class="btn" id="help">あそびかた <span>ルールと能力</span></button>
 </div></div>
 <div class="fan">${show.map(c=>cardHTML(c)).join('')}</div></div></div>`;
@@ -394,7 +426,7 @@ ${Object.values(KW).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 <dt>登場時</dt><dd>出したときに発動。</dd><dt>卒業時</dt><dd>退場したときに発動。</dd></dl>
 <p class="note">デッキは20枚（同じカード2枚まで、URは1枚）。山札がなくなると引くたびにダメージ。盤面は5体まで、手札は8枚まで。</p>
 <p class="note">遊び方：手札をタップ →「出す」。緑に光る味方をタップ → 攻撃先をタップ。</p>
-<p class="note">カードの学校名はすべて架空です。</p>
+<p class="note">大学カードは実在の大学です（校章ではなく、漢字一字のオリジナル紋章）。強さや能力はゲーム上の演出で、各大学の評価ではありません。フレーバーテキストは創立年などの公開情報です。幼稚園〜高校・専門学校などは架空です。</p>
 <div class="row"><button class="btn gold" data-close>わかった</button></div>`);
 }
 function dialog(html,cls='',stay){
@@ -409,7 +441,7 @@ function rivals(){
 <p class="note">デッキ：${S.deck.length===20?'20枚（OK）':`<b style="color:#ffb4a8">${S.deck.length}枚。20枚にしてください</b>`}　勝つとコイン、負けても参加賞30コイン。</p>
 <div class="rivals">${RIVALS.map((r,i)=>`<button class="rival" data-r="${i}" ${S.deck.length===20?'':'disabled'}>
 ${S.cleared.includes(i)?'<div class="stamp">合格</div>':''}
-<span class="lv">${'★'.repeat(r.lv)}${'☆'.repeat(3-r.lv)}</span><h3>${r.n}</h3><p>${r.txt}</p><p>勝利報酬 <b style="color:var(--gold)">${r.rew}コイン</b></p></button>`).join('')}</div></div>`;
+<span class="lv">${'★'.repeat(r.lv)}${'☆'.repeat(4-r.lv)}</span><h3>${r.n}</h3><p>${r.txt}</p><p>勝利報酬 <b style="color:var(--gold)">${r.rew}コイン</b></p></button>`).join('')}</div></div>`;
   app.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>startGame(+b.dataset.r));
 }
 
@@ -433,7 +465,7 @@ function openPack(){
   S.coins-=100;S.packs++;
   const got=[];let back=0;
   for(let i=0;i<5;i++){
-    const r=rollRarity(i===4?'R':'N');const pool=CARDS.filter(c=>c.r===r);
+    const r=rollRarity(i===4?'R':'N');const pool=COLL.filter(c=>c.r===r);
     const c=pool[Math.floor(Math.random()*pool.length)];
     const had=S.coll[c.id]||0;let tag='';
     if(had>=MAXCOPY(c.id)){const v={N:10,R:20,SR:40,SSR:80,UR:150}[r];back+=v;tag=`+${v}コイン`}
@@ -454,9 +486,9 @@ let dexF='all';
 const FILT=[['all','すべて'],['u','学校'],['s','イベント'],...RAR.map(r=>[r,r])];
 const passF=(c,f)=>f==='all'||c.t===f||c.r===f;
 function dex(){
-  app.innerHTML=`<div class="wrap">${top(`カード図鑑 ${owned()}/${CARDS.length}`)}
+  app.innerHTML=`<div class="wrap">${top(`カード図鑑 ${owned()}/${COLL.length}`)}
 <div class="filters">${FILT.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${dexF===k}">${l}</button>`).join('')}</div>
-<div class="grid">${CARDS.filter(c=>passF(c,dexF)).map(c=>{const n=S.coll[c.id]||0;
+<div class="grid">${COLL.filter(c=>passF(c,dexF)).map(c=>{const n=S.coll[c.id]||0;
   return `<button class="slot" data-id="${c.id}">${n?`<span class="cnt">×${n}</span>`:''}${cardHTML(c,{locked:!n})}</button>`}).join('')}</div></div>`;
   app.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{dexF=b.dataset.f;dex()});
   app.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(S.coll[b.dataset.id])zoom(C[b.dataset.id])});
@@ -475,7 +507,7 @@ function deck(){
 <div class="deckwrap"><div>
 <p class="note">持っているカードをタップするとデッキに入ります。同じカードは2枚まで（URは1枚）。</p>
 <div class="filters">${FILT.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${deckF===k}">${l}</button>`).join('')}</div>
-<div class="grid">${CARDS.filter(c=>S.coll[c.id]&&passF(c,deckF)).map(c=>{const inD=cnt[c.id]||0,cap=Math.min(S.coll[c.id],MAXCOPY(c.id));
+<div class="grid">${COLL.filter(c=>S.coll[c.id]&&passF(c,deckF)).map(c=>{const inD=cnt[c.id]||0,cap=Math.min(S.coll[c.id],MAXCOPY(c.id));
  return `<button class="slot" data-add="${c.id}" ${inD>=cap||S.deck.length>=20?'aria-disabled="true"':''}><span class="cnt ${inD?'':'dim'}">${inD}/${cap}</span>${cardHTML(c)}</button>`}).join('')}</div></div>
 <aside class="decklist"><h3><span>デッキ</span><span style="color:${S.deck.length===20?'var(--ok)':'#ffb4a8'}">${S.deck.length}/20</span></h3>
 <div class="curve">${curve.map((v,i)=>`<div style="height:${v/mx*100}%"><span>${i===7?'7+':i}</span></div>`).join('')}</div>
@@ -494,7 +526,7 @@ ${ids.map(id=>`<button class="drow" data-rm="${id}"><span class="c">${C[id].c}</
 }
 function autoDeck(){
   const val=c=>RAR.indexOf(c.r)*3+(c.t==='u'?(c.a+c.h)/Math.max(1,c.c):2)+(c.c<=3?1:0);
-  const pool=[];CARDS.filter(c=>S.coll[c.id]).sort((a,b)=>val(b)-val(a)).forEach(c=>{for(let i=0;i<Math.min(S.coll[c.id],MAXCOPY(c.id));i++)pool.push(c)});
+  const pool=[];COLL.filter(c=>S.coll[c.id]).sort((a,b)=>val(b)-val(a)).forEach(c=>{for(let i=0;i<Math.min(S.coll[c.id],MAXCOPY(c.id));i++)pool.push(c)});
   const d=[];let hi=0,sp=0;
   for(const c of pool){if(d.length>=20)break;if(c.c>=6&&hi>=4)continue;if(c.t==='s'&&sp>=7)continue;d.push(c.id);if(c.c>=6)hi++;if(c.t==='s')sp++}
   for(const c of pool){if(d.length>=20)break;if(d.filter(x=>x===c.id).length<Math.min(S.coll[c.id],MAXCOPY(c.id)))d.push(c.id)}
@@ -586,6 +618,7 @@ function resolve(pi,effs,target,srcUid){
       case 'bounce':if(target){const o=ownerOf(target),P=G.P[o];P.board.splice(P.board.indexOf(target),1);if(P.hand.length<8)P.hand.push({uid:UID++,id:target.id});fx(P,'浪人',true)}break;
       case 'shield':if(target){target.kw.shield=1}break;
       case 'ready':if(target){target.canAtk=true;target.sleep=false}break;
+      case 'summon':for(let i=0;i<f.n;i++)if(me.board.length<5){const u=mkUnit(f.id);me.board.push(u);fx(u,'参上',true)}break;
     }
   }
 }
