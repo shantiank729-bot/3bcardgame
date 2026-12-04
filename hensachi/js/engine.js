@@ -236,7 +236,7 @@
       // 走者ごとに「誰の責任の走者か」と「失策絡みか」を持つ
       baseInfo: [null, null, null],
       log: [], over: false, result: null, walkoff: false, xBottom: false,
-      quiet: !!opts.quiet, meta: opts.meta || null, events: 0,
+      quiet: !!opts.quiet, meta: opts.meta || null, events: 0, noDraw: !!opts.noDraw,
       lastPlay: null,
     };
     g.teams[0].line.push(0);
@@ -587,10 +587,22 @@
       addLog(g, 'inning', `${g.inning}回裏`);
     } else {
       if (g.inning >= 9 && home.runs !== away.runs) { g.over = true; finish(g); return; }
-      if (g.inning >= 12) { g.over = true; finish(g); return; }
+      if (g.inning >= 12 && !g.noDraw) { g.over = true; finish(g); return; }
+      if (g.inning >= 40) { g.over = true; finish(g); return; }  // 念のための打ち切り
       g.inning++; g.half = 0; away.line.push(0);
       addLog(g, 'inning', `${g.inning}回表`);
     }
+    tiebreak(g);
+  }
+
+  // 引き分けなしの試合（トーナメント）：13回からは無死一・二塁で始めるタイブレーク
+  function tiebreak(g) {
+    if (!g.noDraw || g.inning < 13) return;
+    const off = g.teams[offIdx(g)];
+    const prev1 = (off.next + 8) % 9, prev2 = (off.next + 7) % 9;
+    g.bases = [prev1, prev2, null];
+    g.baseInfo = [{ p: g.teams[defIdx(g)].pIdx, unearned: true }, { p: g.teams[defIdx(g)].pIdx, unearned: true }, null];
+    addLog(g, 'info', 'タイブレーク：無死一・二塁から');
   }
 
   function finish(g) {
@@ -678,13 +690,14 @@
   }
 
   // 勝率予想（事前シミュレーション）
-  function winProb(teamA, teamB, n, seed) {
+  function winProb(teamA, teamB, n, seed, opts) {
+    opts = opts || {};
     n = n || 400;
     let a = 0, b = 0, d = 0, ra = 0, rb = 0;
     let s = seed != null ? seed : 12345;
     for (let i = 0; i < n; i++) {
       const aHome = i % 2 === 1;
-      const g = newGame(aHome ? teamB : teamA, aHome ? teamA : teamB, { seed: (s + i * 7919) >>> 0, quiet: true });
+      const g = newGame(aHome ? teamB : teamA, aHome ? teamA : teamB, { seed: (s + i * 7919) >>> 0, quiet: true, noDraw: !!opts.noDraw });
       simToEnd(g);
       const rA = aHome ? g.teams[1].runs : g.teams[0].runs, rB = aHome ? g.teams[0].runs : g.teams[1].runs;
       ra += rA; rb += rB;

@@ -184,7 +184,7 @@ table.tbl td { padding: 6px 4px; text-align: right; border-bottom: 1px solid #1f
 table.tbl th:first-child, table.tbl td:first-child, table.tbl .l { text-align: left; }
 table.tbl td.nm { white-space: normal; }
 table.tbl tr.me td { background: rgba(255, 210, 31, .12); }
-table.tbl .hl { color: var(--lamp); font-weight: 900; }
+.hl, table.tbl .hl { color: var(--lamp); font-weight: 900; }
 
 /* ---- 新聞 ---- */
 .paper { background: var(--paper); color: var(--paper-ink); border-radius: 4px; padding: 14px 14px 16px; margin: 12px 0; box-shadow: 0 6px 18px rgba(0,0,0,.4);
