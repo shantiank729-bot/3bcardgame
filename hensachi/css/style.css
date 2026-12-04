@@ -74,7 +74,7 @@ button { font: inherit; color: inherit; }
 
 /* セグメント（効き・モード） */
 .seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--board-3); border-radius: 10px; padding: 4px; }
-.seg button { min-height: 46px; border: 0; border-radius: 8px; background: transparent; color: var(--sub); font-weight: 700; cursor: pointer; }
+.seg button { min-width: 0; padding: 0 2px; min-height: 46px; border: 0; border-radius: 8px; background: transparent; color: var(--sub); font-weight: 700; cursor: pointer; }
 .seg button.on { background: var(--lamp); color: #1d1a00; }
 .seg.compact button { min-height: 44px; font-size: .95rem; }
 
@@ -84,6 +84,9 @@ button { font: inherit; color: inherit; }
 .uni .meta { color: var(--sub); font-size: .82rem; }
 .hv { font-family: var(--f-head); font-size: 1.5rem; color: var(--lamp); min-width: 3.2rem; text-align: center; line-height: 1; }
 .hv small { display: block; font-family: var(--f-text); font-size: .62rem; color: var(--sub); margin-top: 3px; }
+.badge.up { color: var(--good); border-color: var(--good); }
+.badge.po { color: var(--lamp); border-color: var(--lamp); }
+.badge.down { color: var(--bad); border-color: var(--bad); }
 .badge { display: inline-block; font-size: .72rem; padding: 1px 6px; border-radius: 4px; border: 1px solid var(--line); color: var(--sub); margin-left: 4px; }
 
 /* 勝率バー */
@@ -162,6 +165,7 @@ table.score tr.bat td.team::before { content: "▶"; color: var(--lamp); font-si
 
 .controls { margin-top: 10px; }
 .controls .label { font-size: .78rem; color: var(--sub); margin: 8px 0 4px; }
+.card > .label, .card .label.muted { margin: 10px 0 4px; }
 .opt { min-height: 48px; border-radius: 8px; border: 2px solid var(--line); background: var(--board-3); color: var(--ink); font-weight: 700; cursor: pointer; font-size: .95rem; }
 .opt.on { background: var(--lamp); color: #1d1a00; border-color: var(--lamp); }
 .opt[disabled] { opacity: .35; cursor: default; }
@@ -204,7 +208,7 @@ table.tbl tr.me td { background: rgba(255, 210, 31, .12); }
 .paper .mvp b { font-family: var(--f-head); font-weight: 400; color: #c1121f; margin-right: 6px; }
 
 .champion { text-align: center; padding: 18px 10px; border: 3px solid var(--lamp); border-radius: 12px; background: radial-gradient(circle at 50% 0%, #3d5a00 0%, var(--board) 70%); }
-.champion .cup { font-size: 3rem; line-height: 1; }
+.champion .cup { font-size: 3rem; line-height: 1.2; margin-bottom: 6px; }
 .champion h2 { font-size: 1.5rem; color: var(--lamp); margin: 6px 0; }
 
 .tabs { display: flex; gap: 4px; margin-bottom: 8px; overflow-x: auto; }
@@ -227,3 +231,4 @@ table.tbl tr.me td { background: rgba(255, 210, 31, .12); }
   .diamond { width: 140px; height: 124px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+.card .label { display: block; margin: 12px 0 4px; }

@@ -8,19 +8,20 @@
   // ---------------------------------------------------------------------------
   // 保存（localStorage）
   // ---------------------------------------------------------------------------
-  const KEY = { settings: 'hl_settings_v1', league: 'hl_league_v1', game: 'hl_game_v1', cup: 'hl_cup_v1' };
+  const KEY = { settings: 'hl_settings_v1', league: 'hl_league_v1', game: 'hl_game_v1', cup: 'hl_cup_v1', jl: 'hl_jl_v1' };
   function load(k, def) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : def; } catch (e) { return def; } }
   function save(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 保存できない環境でも遊べる */ } }
 
   const S = {
     unis: [], byName: new Map(), prefs: [],
-    settings: Object.assign({ my: '東京大学', opp: '早稲田大学', effect: 'std', side: 1, mode: 'single', overrides: {}, leagueOpp: [], cupOpp: [] }, load(KEY.settings, {})),
+    settings: Object.assign({ my: '東京大学', opp: '早稲田大学', effect: 'std', side: 1, mode: 'single', overrides: {}, leagueOpp: [], leagueSize: 8, cupOpp: [], jlTeams: [], jlSize: 10, jlStartJ3: false }, load(KEY.settings, {})),
     league: load(KEY.league, null),
     cup: load(KEY.cup, null),
+    jl: load(KEY.jl, null),
     game: load(KEY.game, null),
     view: 'home', wpCache: {},
   };
-  const UI = { cupTab: 'group', offMode: 'normal', ibb: false, showRelief: false, auto: null, rankTab: 'avg', dbQuery: { q: '', pref: '', type: '', min: 35, max: 80, limit: 100 } };
+  const UI = { jlDiv: null, cupTab: 'group', offMode: 'normal', ibb: false, showRelief: false, auto: null, rankTab: 'avg', dbQuery: { q: '', pref: '', type: '', min: 35, max: 80, limit: 100 } };
   const saveSettings = () => save(KEY.settings, S.settings);
   let gameSaveTimer = null;
   function saveGame() {
@@ -71,6 +72,7 @@
     if (!uni(S.settings.opp)) S.settings.opp = S.unis[1].name;
     S.settings.leagueOpp = (S.settings.leagueOpp || []).filter(n => uni(n) && n !== S.settings.my);
     S.settings.cupOpp = (S.settings.cupOpp || []).filter(n => uni(n) && n !== S.settings.my);
+    S.settings.jlTeams = (S.settings.jlTeams || []).filter(n => uni(n) && n !== S.settings.my);
     if (S.game && S.game.over) {
       // 試合終了直後に閉じた場合：リーグの結果だけは記録しておく
       if (S.game.leagueRef && !S.game.leagueRecorded) recordLeagueGame(S.game);
@@ -91,6 +93,7 @@
     else if (v === 'result') renderResult();
     else if (v === 'league') renderLeague();
     else if (v === 'cup') renderCup();
+    else if (v === 'jl') renderJL();
     else if (v === 'db') renderDB();
     else if (v === 'calib') renderCalib();
   }
@@ -126,6 +129,8 @@
         </div>`;
     } else if (st.mode === 'cup') {
       modeHtml = cupSetupHtml();
+    } else if (st.mode === 'jl') {
+      modeHtml = jlSetupHtml();
     } else {
       if (S.league) {
         const L = S.league;
@@ -134,13 +139,16 @@
           <button class="btn danger" data-act="dropLeague">このリーグを破棄して作り直す</button></div>`;
       } else {
         const opps = st.leagueOpp.map(uni).filter(Boolean);
-        modeHtml = `<h3>参加校（自分＋2〜7校、総当たり2回戦）</h3>
-          <div class="chips">${[my].concat(opps).map((u, i) => `<span class="chip">${esc(u.name)}（${u.hensachi}）${i ? `<button data-act="rmLeague" data-name="${esc(u.name)}" aria-label="${esc(u.name)}を外す">×</button>` : '<span class="badge">自分</span>'}</span>`).join('')}</div>
+        modeHtml = `<h3>参加校（3〜20校、総当たり2回戦）</h3>
+          <div class="label muted small">おまかせで選ぶときの校数</div>
+          <div class="seg compact" style="margin-bottom:10px">${[4, 6, 8, 10, 12, 16, 20].map(k => `<button class="${st.leagueSize === k ? 'on' : ''}" data-act="leagueSize" data-v="${k}">${k}</button>`).join('')}</div>
+          <div class="chips" style="max-height:240px;overflow-y:auto">${[my].concat(opps).map((u, i) => `<span class="chip">${esc(u.name)}（${u.hensachi}）${i ? `<button data-act="rmLeague" data-name="${esc(u.name)}" aria-label="${esc(u.name)}を外す">×</button>` : '<span class="badge">自分</span>'}</span>`).join('')}</div>
           <div class="btn-grid" style="margin-top:10px">
-            <button class="btn ghost" data-act="pick" data-target="league" ${opps.length >= 7 ? 'disabled' : ''}>＋ 大学を追加</button>
-            <button class="btn ghost" data-act="autoLeague">おまかせで選ぶ</button>
+            <button class="btn ghost" data-act="pick" data-target="league" ${opps.length >= 19 ? 'disabled' : ''}>＋ 大学を追加</button>
+            <button class="btn ghost" data-act="autoLeague">おまかせで${st.leagueSize}校</button>
           </div>
-          <div style="margin-top:10px"><button class="btn primary" data-act="startLeague" ${opps.length < 2 ? 'disabled' : ''}>リーグ開始（${opps.length + 1}校）</button></div>`;
+          ${opps.length ? '<div style="margin-top:8px"><button class="btn ghost small danger" style="width:100%" data-act="leagueClear">全部外す</button></div>' : ''}
+          <div style="margin-top:10px"><button class="btn primary" data-act="startLeague" ${opps.length < 2 ? 'disabled' : ''}>リーグ開始（${opps.length + 1}校・全${opps.length * 2 + (opps.length % 2 ? 0 : 2)}節）</button></div>`;
       }
     }
     app.innerHTML = `
@@ -156,7 +164,7 @@
         <p class="muted" style="margin:8px 0 0">${{ low: '偏差値の差が出にくく、下剋上が起きやすい。', std: '偏差値10の差で、勝率はおよそ7割。', high: '偏差値の差がそのまま出る。高偏差値校が圧倒的。' }[st.effect]}</p>
       </section>
       <section class="card">
-        <div class="seg" style="margin-bottom:6px"><button class="${st.mode === 'single' ? 'on' : ''}" data-act="mode" data-v="single">1試合</button><button class="${st.mode === 'league' ? 'on' : ''}" data-act="mode" data-v="league">リーグ戦</button><button class="${st.mode === 'cup' ? 'on' : ''}" data-act="mode" data-v="cup">W杯方式</button></div>
+        <div class="seg" style="margin-bottom:6px"><button class="${st.mode === 'single' ? 'on' : ''}" data-act="mode" data-v="single">1試合</button><button class="${st.mode === 'league' ? 'on' : ''}" data-act="mode" data-v="league">リーグ</button><button class="${st.mode === 'jl' ? 'on' : ''}" data-act="mode" data-v="jl">J1〜J3</button><button class="${st.mode === 'cup' ? 'on' : ''}" data-act="mode" data-v="cup">W杯</button></div>
         ${modeHtml}
       </section>
       <nav class="foot-nav">
@@ -358,7 +366,7 @@
         ${autoOn ? '<p class="muted small" style="margin:6px 0 0">オート進行中は、両チームともCPUが采配します。</p>' : ''}`;
     const logHtml = g.log.slice().reverse().slice(0, 120).map(l => `<p class="${l.type}">${esc(l.text)}</p>`).join('');
     app.innerHTML = `
-      <div class="topbar"><button class="icon-btn" data-act="leaveGame" aria-label="中断して戻る">‹</button><h2>${g.leagueRef ? (g.leagueRef.kind === 'cup' ? esc(g.leagueRef.label) : `リーグ第${g.leagueRef.round + 1}節`) : '1試合'}${mine ? `<span class="muted small">　自分：${esc(mine.uni.short)}</span>` : ''}</h2></div>
+      <div class="topbar"><button class="icon-btn" data-act="leaveGame" aria-label="中断して戻る">‹</button><h2>${g.leagueRef ? (g.leagueRef.kind ? esc(g.leagueRef.label) : `リーグ第${g.leagueRef.round + 1}節`) : '1試合'}${mine ? `<span class="muted small">　自分：${esc(mine.uni.short)}</span>` : ''}</h2></div>
       <div class="board">
         <div class="board-scroll">${scoreboardHtml(g, true)}</div>
         <div class="field">
@@ -475,6 +483,11 @@
       else if (ref.noDraw && !ref.third && diff <= -3) head = `下剋上！${W.uni.short}、偏差値差${-diff}を覆し${ref.next}へ`;
       else if (ref.noDraw && !ref.third) head = `${W.uni.short}、${L.uni.short}を破り${ref.next}へ`;
     }
+    if (ref && ref.kind === 'jl') {
+      kicker = ref.label + '・' + kicker;
+      if (ref.poFinal) head = diff <= -3 ? `下剋上！${W.uni.short}、偏差値差${-diff}を覆し${ref.up}昇格` : `${W.uni.short}、${ref.up}昇格決定！`;
+      else if (ref.po) head = `${W.uni.short}、${L.uni.short}を破りプレーオフ決勝へ`;
+    }
     return { kicker, head, red };
   }
 
@@ -523,7 +536,7 @@
       mvpTxt = mvp.kind === 'b' ? `${t.uni.short}　${mvp.p.slot}番 ${mvp.p.name}（${mvp.s.ab}打数${mvp.s.h}安打${mvp.s.hr ? ` ${mvp.s.hr}本塁打` : ''} ${mvp.s.rbi}打点）`
         : `${t.uni.short}　${mvp.p.name}（${ip(mvp.s.outs)}回 ${mvp.s.r}失点 ${mvp.s.k}奪三振）`;
     }
-    const back = g.leagueRef ? (g.leagueRef.kind === 'cup' ? `<button class="btn primary" data-act="go" data-v="cup">大会に戻る</button>` : `<button class="btn primary" data-act="goLeague">リーグに戻る</button>`) :
+    const back = g.leagueRef ? (g.leagueRef.kind === 'cup' ? `<button class="btn primary" data-act="go" data-v="cup">大会に戻る</button>` : g.leagueRef.kind === 'jl' ? `<button class="btn primary" data-act="go" data-v="jl">Jリーグに戻る</button>` : `<button class="btn primary" data-act="goLeague">リーグに戻る</button>`) :
       `<div class="btn-grid"><button class="btn primary" data-act="again">もう1試合</button><button class="btn ghost" data-act="go" data-v="home">トップへ</button></div>`;
     app.innerHTML = `
       <div class="paper">
@@ -600,16 +613,17 @@
     for (const m of gs) if (!m.done) simMatch(L, m);
     L.lastRound = L.round;
     L.round++;
-    save(KEY.league, L);
   }
   function recordLeagueGame(g) {
     if (g.leagueRef && g.leagueRef.kind === 'cup') { recordCupGame(g); return; }
+    if (g.leagueRef && g.leagueRef.kind === 'jl') { recordJLGame(g); return; }
     const L = S.league; if (!L) return;
     const ref = g.leagueRef;
     const m = L.rounds[ref.round] && L.rounds[ref.round][ref.idx];
     if (!m || m.done) return;
     recordMatch(L, m, g);
     finishRound(L);
+    save(KEY.league, L);
   }
   function myMatch(L) {
     if (L.round >= L.rounds.length) return null;
@@ -727,33 +741,7 @@
   }
 
   // 残りの枠を自動で埋める
-  function cupFill(kind) {
-    const st = S.settings;
-    const taken = new Set([st.my].concat(st.cupOpp));
-    const pool = S.unis.filter(u => !taken.has(u.name));
-    const rand = a => a[Math.floor(Math.random() * a.length)];
-    const need = () => 31 - st.cupOpp.length;
-    const add = u => { if (u && !taken.has(u.name) && need() > 0) { taken.add(u.name); st.cupOpp.push(u.name); } };
-    if (kind === 'top') {
-      pool.slice().sort((a, b) => b.hensachi - a.hensachi || (Math.random() - 0.5)).forEach(add);
-    } else if (kind === 'pref') {
-      // 地方ごとに順番に、その地方で偏差値の高い大学から
-      const REGIONS = [['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県'], ['茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県'],
-        ['新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県'], ['三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県'],
-        ['鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県'], ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県']];
-      const lists = REGIONS.map(r => pool.filter(u => r.includes(u.pref)).sort((a, b) => b.hensachi - a.hensachi));
-      let guard = 0;
-      while (need() > 0 && guard++ < 200) for (const l of lists) { while (l.length && taken.has(l[0].name)) l.shift(); add(l.shift()); }
-    } else {
-      // 偏差値35〜70からバランスよく（ねらう偏差値を決めて、近い大学を抽選）
-      let guard = 0;
-      while (need() > 0 && guard++ < 500) {
-        const target = 35 + Math.random() * 35;
-        const near = pool.filter(u => !taken.has(u.name) && Math.abs(u.hensachi - target) <= 2);
-        add(rand(near.length ? near : pool.filter(u => !taken.has(u.name))));
-      }
-    }
-  }
+  function cupFill(kind) { fillTeams(S.settings.cupOpp, 31, kind); }
 
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
@@ -967,6 +955,352 @@
   }
 
   // ---------------------------------------------------------------------------
+  // 参加校を自動で埋める（リーグ・J1〜J3・W杯で共通）
+  //   arr: 自分以外の参加校名の配列（その場で追加する） / total: 自分以外で何校にするか
+  // ---------------------------------------------------------------------------
+  const REGIONS = [['北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県'], ['茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県'],
+    ['新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県'], ['三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県'],
+    ['鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県'], ['福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県']];
+  function fillTeams(arr, total, kind) {
+    const st = S.settings;
+    const taken = new Set([st.my].concat(arr));
+    const pool = S.unis.filter(u => !taken.has(u.name));
+    const rand = a => a[Math.floor(Math.random() * a.length)];
+    const need = () => total - arr.length;
+    const add = u => { if (u && !taken.has(u.name) && need() > 0) { taken.add(u.name); arr.push(u.name); } };
+    const free = () => pool.filter(u => !taken.has(u.name));
+    let guard = 0;
+    if (kind === 'top') {
+      pool.slice().sort((a, b) => b.hensachi - a.hensachi || (Math.random() - 0.5)).forEach(add);
+    } else if (kind === 'pref') {
+      // 地方ごとに順番に、その地方で偏差値の高い大学から
+      const lists = REGIONS.map(r => pool.filter(u => r.includes(u.pref)).sort((a, b) => b.hensachi - a.hensachi));
+      while (need() > 0 && guard++ < 300) for (const l of lists) { while (l.length && taken.has(l[0].name)) l.shift(); add(l.shift()); }
+    } else if (kind === 'near') {
+      // 自分と近い偏差値を中心に、格上と格下を少しまぜる
+      const my = uni(st.my);
+      const hi = free().filter(u => u.hensachi >= my.hensachi + 6), lo = free().filter(u => u.hensachi <= my.hensachi - 8);
+      const k = Math.max(1, Math.round(need() / 5));
+      for (let i = 0; i < k; i++) { add(rand(hi)); add(rand(lo)); }
+      const near = free().sort((a, b) => Math.abs(a.hensachi - my.hensachi) - Math.abs(b.hensachi - my.hensachi)).slice(0, Math.max(60, need() * 3));
+      while (need() > 0 && guard++ < 500) add(rand(near.filter(u => !taken.has(u.name))) || rand(free()));
+    } else {
+      // 偏差値35〜70からバランスよく（ねらう偏差値を決めて、近い大学を抽選）
+      while (need() > 0 && guard++ < 1000) {
+        const target = 35 + Math.random() * 35;
+        const near = free().filter(u => Math.abs(u.hensachi - target) <= 2);
+        add(rand(near.length ? near : free()));
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 偏差値Jリーグ（J1・J2・J3、毎シーズン昇格・降格）
+  // ---------------------------------------------------------------------------
+  const DIVS = ['J1', 'J2', 'J3'];
+  const JL_SIZES = [6, 8, 10, 12, 16, 20];
+  // 8校以上：上位2校が自動昇格＋3〜6位のプレーオフ勝者が昇格、下位3校が降格（今のJリーグと同じ形）
+  // 6校：上位2校が昇格、下位2校が降格（プレーオフなし）
+  function jlRules(n) { return n >= 8 ? { auto: 2, down: 3, po: true } : { auto: 2, down: 2, po: false }; }
+
+  function jlSetupHtml() {
+    const st = S.settings;
+    if (S.jl) {
+      const J = S.jl, d = jlMyDiv(J);
+      return `<h3>開催中</h3><p>第${J.season}シーズン・各部${J.size}校（${esc(uni(st.my) ? st.my : '')}は${DIVS[d]}）</p>
+        <div class="stack"><button class="btn primary" data-act="go" data-v="jl">リーグへ</button>
+        <button class="btn danger" data-act="dropJl">破棄して作り直す</button></div>`;
+    }
+    const n = st.jlSize, total = n * 3;
+    const my = uni(st.my);
+    const opps = st.jlTeams.map(uni).filter(Boolean);
+    const cnt = opps.length + 1;
+    const r = jlRules(n);
+    return `<h3>J1・J2・J3の3部制（毎シーズン昇格・降格）</h3>
+      <p class="muted small" style="margin-top:0">${r.po ? `上位2校が自動昇格、3〜6位で昇格プレーオフ（勝者が昇格）。下位${r.down}校が降格。` : '上位2校が昇格、下位2校が降格。'}各部とも総当たり2回戦。最初の振り分けは偏差値順（高い順にJ1）。</p>
+      <div class="label muted small">1部あたりの校数</div>
+      <div class="seg compact">${JL_SIZES.map(k => `<button class="${n === k ? 'on' : ''}" data-act="jlSize" data-v="${k}">${k}</button>`).join('')}</div>
+      <p class="muted small">合計${total}校・1シーズン${(n - 1) * 2}節</p>
+      <div class="label muted small">自分の大学のスタート</div>
+      <div class="seg compact"><button class="${!st.jlStartJ3 ? 'on' : ''}" data-act="jlStart" data-v="0">偏差値どおり</button><button class="${st.jlStartJ3 ? 'on' : ''}" data-act="jlStart" data-v="1">J3から成り上がる</button></div>
+      <div class="row" style="margin:10px 0 8px"><div class="grow"><b class="num" style="font-size:1.3rem;color:${cnt > total ? 'var(--bad)' : 'var(--lamp)'}">${cnt}</b> / ${total}校</div>${opps.length ? '<button class="btn small danger" data-act="jlClear">全部外す</button>' : ''}</div>
+      <div class="chips" style="max-height:220px;overflow-y:auto">${[my].concat(opps).map((u, i) => `<span class="chip">${esc(u.short)}（${u.hensachi}）${i ? `<button data-act="rmJl" data-name="${esc(u.name)}" aria-label="${esc(u.name)}を外す">×</button>` : '<span class="badge">自分</span>'}</span>`).join('')}</div>
+      <div class="btn-grid" style="margin-top:10px">
+        <button class="btn ghost" data-act="jlAdd" ${cnt >= total ? 'disabled' : ''}>＋ 大学を追加</button>
+        <button class="btn ghost" data-act="jlFill" data-v="mix" ${cnt >= total ? 'disabled' : ''}>残りをおまかせ</button>
+      </div>
+      <div class="btn-grid" style="margin-top:8px">
+        <button class="btn ghost small" data-act="jlFill" data-v="top" ${cnt >= total ? 'disabled' : ''}>偏差値上位で埋める</button>
+        <button class="btn ghost small" data-act="jlFill" data-v="pref" ${cnt >= total ? 'disabled' : ''}>各地方から埋める</button>
+      </div>
+      <div style="margin-top:10px"><button class="btn primary" data-act="startJl" ${cnt !== total ? 'disabled' : ''}>${cnt === total ? `開幕（${total}校）` : cnt > total ? `${cnt - total}校多いです（外してください）` : `あと${total - cnt}校えらんでください`}</button></div>`;
+  }
+
+  function jlNewDiv(snaps, effect) {
+    const my = S.jl ? S.jl.my : S.settings.my;
+    return {
+      teams: snaps, me: snaps.findIndex(t => t.name === my), effect,
+      rounds: makeSchedule(snaps.length).map(gs => gs.map(x => Object.assign(x, { done: false }))),
+      round: 0, players: {}, lastRound: null,
+    };
+  }
+  function startJL() {
+    const st = S.settings, n = st.jlSize;
+    const names = [st.my].concat(st.jlTeams);
+    if (names.length !== n * 3) return;
+    let order = shuffle(names.map(nm => uniSnap(uni(nm)))).sort((a, b) => b.hensachi - a.hensachi);
+    if (st.jlStartJ3) {
+      const me = order.find(t => t.name === st.my);
+      order = order.filter(t => t !== me);
+      order.splice(n * 2, 0, me);
+    }
+    S.jl = { v: 1, season: 1, effect: st.effect, size: n, my: st.my, divs: [], phase: 'season', po: null, summary: null, history: [] };
+    S.jl.divs = [0, 1, 2].map(d => jlNewDiv(order.slice(d * n, d * n + n), st.effect));
+    save(KEY.jl, S.jl);
+    UI.jlDiv = jlMyDiv(S.jl);
+    go('jl');
+  }
+  function jlMyDiv(J) { return J.divs.findIndex(d => d.me >= 0); }
+  function jlSave() { save(KEY.jl, S.jl); }
+  function jlRoundsLeft(J) { return J.divs[0].rounds.length - J.divs[0].round; }
+
+  // 全部の節を1つ進める（自分の試合が未消化なら自動で決める）
+  function jlAdvanceRound(J) {
+    if (J.phase !== 'season') return;
+    for (const div of J.divs) if (div.round < div.rounds.length) finishRound(div);
+    if (jlRoundsLeft(J) <= 0) jlEndRegular(J);
+    jlSave();
+  }
+  function jlEndRegular(J) {
+    const r = jlRules(J.size);
+    J.final = J.divs.map(div => standings(div).map(x => x.i));
+    if (r.po) {
+      const m = {};
+      for (const d of [1, 2]) {
+        const s = J.final[d];
+        m[d] = [[{ home: s[2], away: s[5], seeds: [3, 6], done: false }, { home: s[3], away: s[4], seeds: [4, 5], done: false }]];
+      }
+      J.po = { stage: 0, m };
+      J.phase = 'playoff';
+    } else jlBuildSummary(J);
+  }
+  function poWinner(x) { return x.ra > x.rh ? x.away : x.home; }
+  function jlPlayoffAdvance(J) {
+    if (J.phase !== 'playoff') return;
+    const st = J.po.stage;
+    for (const d of [1, 2]) for (const x of J.po.m[d][st]) {
+      if (x.done) continue;
+      const div = J.divs[d];
+      const g = HL.newGame(team(div.teams[x.away], J.effect), team(div.teams[x.home], J.effect), { quiet: true, noDraw: true });
+      HL.simToEnd(g);
+      x.done = true; x.ra = g.teams[0].runs; x.rh = g.teams[1].runs; x.inn = g.result.innings; x.wo = !!g.walkoff;
+    }
+    if (st === 0) {
+      for (const d of [1, 2]) {
+        const [a, b] = J.po.m[d][0];
+        const wa = poWinner(a), wb = poWinner(b);
+        const seedOf = i => J.final[d].indexOf(i);
+        const [hi, lo] = seedOf(wa) < seedOf(wb) ? [wa, wb] : [wb, wa];
+        J.po.m[d].push([{ home: hi, away: lo, done: false }]);
+      }
+      J.po.stage = 1;
+    } else jlBuildSummary(J);
+    jlSave();
+  }
+  function jlBuildSummary(J) {
+    const r = jlRules(J.size), n = J.size;
+    const names = d => J.final[d].map(i => J.divs[d].teams[i].name);
+    const up = [[], [], []], down = [[], [], []], poWin = {};
+    for (const d of [1, 2]) {
+      const s = names(d);
+      up[d] = s.slice(0, r.auto);
+      if (r.po) { const fin = J.po.m[d][1][0]; poWin[d] = J.divs[d].teams[poWinner(fin)].name; up[d].push(poWin[d]); }
+    }
+    for (const d of [0, 1]) down[d] = names(d).slice(n - r.down);
+    const md = jlMyDiv(J), myName = J.my;
+    const myRank = J.final[md].findIndex(i => J.divs[md].teams[i].name === myName) + 1;
+    const move = up[md].includes(myName) ? 'up' : down[md].includes(myName) ? 'down' : 'stay';
+    let note = `${DIVS[md]} ${myRank}位`;
+    if (md === 0 && myRank === 1) note += '・J1優勝！';
+    else if (move === 'up') note += poWin[md] === myName ? '・プレーオフを制して' + DIVS[md - 1] + '昇格！' : '・' + DIVS[md - 1] + '昇格！';
+    else if (move === 'down') note += '・' + DIVS[md + 1] + '降格…';
+    else if (md === 2 && myRank === n) note += '・最下位';
+    J.summary = { season: J.season, champs: [0, 1, 2].map(d => names(d)[0]), up, down, poWin, my: { div: md, rank: myRank, move, note } };
+    J.history.push({ season: J.season, j1: names(0)[0], div: md, rank: myRank, move });
+    J.phase = 'summary';
+  }
+  function jlNextSeason(J) {
+    if (J.phase !== 'summary') return;
+    const S2 = J.summary;
+    const stay = d => J.divs[d].teams.map(t => t.name).filter(nm => !S2.up[d].includes(nm) && !S2.down[d].includes(nm));
+    const lists = [
+      stay(0).concat(S2.up[1]),
+      S2.down[0].concat(stay(1), S2.up[2]),
+      S2.down[1].concat(stay(2)),
+    ];
+    // 偏差値の書き換えを反映して作り直す
+    const snap = nm => uni(nm) ? uniSnap(uni(nm)) : J.divs.flatMap(d => d.teams).find(t => t.name === nm);
+    J.divs = lists.map(l => jlNewDiv(l.map(snap), J.effect));
+    J.season++; J.phase = 'season'; J.po = null; J.summary = null; J.final = null;
+    UI.jlDiv = jlMyDiv(J);
+    jlSave();
+  }
+  function jlMyPO(J) {
+    if (J.phase !== 'playoff') return null;
+    const d = jlMyDiv(J);
+    if (d < 1) return null;
+    const ms = J.po.m[d][J.po.stage];
+    const idx = ms.findIndex(x => !x.done && (x.home === J.divs[d].me || x.away === J.divs[d].me));
+    return idx < 0 ? null : { d, idx, x: ms[idx] };
+  }
+  function playJL(play) {
+    const J = S.jl;
+    const resumable = ref => S.game && S.game.leagueRef && S.game.leagueRef.kind === 'jl' && !S.game.over && S.game.leagueRef.season === J.season && ref(S.game.leagueRef);
+    if (J.phase === 'playoff') {
+      const p = jlMyPO(J); if (!p) return;
+      if (resumable(r => r.po && r.stage === J.po.stage)) { go('game'); return; }
+      const div = J.divs[p.d];
+      const ref = { kind: 'jl', po: true, season: J.season, div: p.d, stage: J.po.stage, idx: p.idx, noDraw: true, poFinal: J.po.stage === 1, up: DIVS[p.d - 1], label: `${DIVS[p.d - 1]}昇格プレーオフ${J.po.stage ? '決勝' : '準決勝'}` };
+      startGame(div.teams[p.x.away], div.teams[p.x.home], p.x.home === div.me ? 1 : 0, play, ref, J.effect);
+      return;
+    }
+    const d = jlMyDiv(J), div = J.divs[d], mm = myMatch(div);
+    if (!mm) return;
+    if (resumable(r => !r.po && r.round === div.round)) { go('game'); return; }
+    const ref = { kind: 'jl', season: J.season, div: d, round: div.round, idx: mm.idx, label: `${DIVS[d]} 第${div.round + 1}節` };
+    startGame(div.teams[mm.m.away], div.teams[mm.m.home], mm.m.home === div.me ? 1 : 0, play, ref, J.effect);
+  }
+  function recordJLGame(g) {
+    const J = S.jl, ref = g.leagueRef;
+    if (!J || ref.season !== J.season) return;
+    if (ref.po) {
+      if (J.phase !== 'playoff' || J.po.stage !== ref.stage) return;
+      const x = J.po.m[ref.div][ref.stage][ref.idx];
+      if (!x || x.done) return;
+      x.done = true; x.ra = g.teams[0].runs; x.rh = g.teams[1].runs; x.inn = g.result.innings; x.wo = !!g.walkoff;
+      jlPlayoffAdvance(J);
+      return;
+    }
+    const div = J.divs[ref.div];
+    const m = div.rounds[ref.round] && div.rounds[ref.round][ref.idx];
+    if (!m || m.done || J.phase !== 'season') return;
+    recordMatch(div, m, g);
+    jlAdvanceRound(J);
+  }
+
+  function jlZone(J, d, rank) {
+    const r = jlRules(J.size), n = J.size;
+    if (d > 0 && rank <= r.auto) return ['up', '昇格'];
+    if (d > 0 && r.po && rank >= 3 && rank <= 6) return ['po', 'PO'];
+    if (d < 2 && rank > n - r.down) return ['down', '降格'];
+    if (d === 0 && rank === 1) return ['up', '首位'];
+    return null;
+  }
+  function poRow(J, d, x, label) {
+    const div = J.divs[d];
+    const nm = (i, win) => `<span class="${win ? 'hl' : ''}" ${i === div.me ? 'style="text-decoration:underline"' : ''}>${esc(div.teams[i].short)}<span class="muted small">（${J.final[d].indexOf(i) + 1}位）</span></span>`;
+    const w = x.done ? (x.ra > x.rh ? 0 : 1) : -1;
+    return `<div class="muted small" style="margin-top:6px">${label}</div><div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="grow">${nm(x.away, w === 0)}</div><div class="num head">${x.done ? `${x.ra} － ${x.rh}${x.wo ? 'x' : ''}` : '<span class="muted">vs</span>'}</div><div class="grow" style="text-align:right">${nm(x.home, w === 1)}</div></div>`;
+  }
+
+  function renderJL() {
+    const J = S.jl;
+    if (!J) { go('home'); return; }
+    const md = jlMyDiv(J);
+    if (UI.jlDiv == null || !J.divs[UI.jlDiv]) UI.jlDiv = md;
+    const sd = UI.jlDiv, div = J.divs[sd];
+    const me = J.divs[md].teams[J.divs[md].me];
+    let top = '';
+    if (J.phase === 'season') {
+      const mdiv = J.divs[md], mm = myMatch(mdiv);
+      const R = mdiv.rounds.length;
+      if (mm) {
+        const a = mdiv.teams[mm.m.away], h = mdiv.teams[mm.m.home];
+        top = `<section class="card"><h2>${DIVS[md]} 第${mdiv.round + 1}節／全${R}節</h2>${vsBlock(a, h, '（先攻）', '（後攻）')}
+          <div class="stack" style="margin-top:12px"><button class="btn primary" data-act="playJl" data-play="1">采配して戦う</button>
+          <div class="btn-grid"><button class="btn ghost" data-act="playJl" data-play="0">結果だけ見る</button>
+          <button class="btn ghost" data-act="roster" data-a="${esc(a.name)}" data-b="${esc(h.name)}" data-jl="1">選手を見る</button></div>
+          <button class="btn ghost small" style="width:100%" data-act="jlSeason">シーズン終了まで一気に進める</button></div></section>`;
+      } else {
+        top = `<section class="card"><h2>${DIVS[md]} 第${mdiv.round + 1}節／全${R}節</h2><p>${esc(me.short)}はこの節は試合がありません。</p>
+          <div class="stack"><button class="btn primary" data-act="jlNext">この節を進める</button><button class="btn ghost" data-act="jlSeason">シーズン終了まで一気に進める</button></div></section>`;
+      }
+    } else if (J.phase === 'playoff') {
+      const p = jlMyPO(J);
+      if (p) {
+        const pdiv = J.divs[p.d], a = pdiv.teams[p.x.away], h = pdiv.teams[p.x.home];
+        top = `<section class="card"><h2>${DIVS[p.d - 1]}昇格プレーオフ ${J.po.stage ? '決勝' : '準決勝'}</h2>${vsBlock(a, h, '（先攻）', '（後攻）')}
+          <div class="stack" style="margin-top:12px"><button class="btn primary" data-act="playJl" data-play="1">采配して戦う</button>
+          <button class="btn ghost" data-act="playJl" data-play="0">結果だけ見る</button></div>
+          <p class="muted small" style="margin:8px 0 0">負けたら終わりの一発勝負。13回からタイブレーク。</p></section>`;
+      } else {
+        top = `<section class="card"><h2>昇格プレーオフ ${J.po.stage ? '決勝' : '準決勝'}</h2><p>J2・J3の3〜6位による昇格プレーオフです。</p>
+          <button class="btn primary" data-act="jlPo">プレーオフを進める</button></section>`;
+      }
+    } else {
+      const s = J.summary;
+      const list = (arr) => arr.length ? arr.map(nm => esc((uni(nm) || { short: nm }).short || nm)).join('・') : '－';
+      top = `<div class="champion"><div class="cup">${s.my.move === 'up' || (s.my.div === 0 && s.my.rank === 1) ? '🏆' : s.my.move === 'down' ? '📉' : '⚾'}</div>
+        <div class="muted">第${s.season}シーズン 終了</div><h2>${esc(me.short)}：${esc(s.my.note)}</h2>
+        <p style="margin:6px 0 0">J1優勝 <b>${esc(s.champs[0])}</b></p></div>
+        <section class="card"><h2>昇格・降格</h2>
+          <div class="tbl-wrap"><table class="tbl"><tbody>
+          <tr><td class="l">J2 → J1</td><td class="nm l ok">${list(s.up[1])}</td></tr>
+          <tr><td class="l">J1 → J2</td><td class="nm l ng">${list(s.down[0])}</td></tr>
+          <tr><td class="l">J3 → J2</td><td class="nm l ok">${list(s.up[2])}</td></tr>
+          <tr><td class="l">J2 → J3</td><td class="nm l ng">${list(s.down[1])}</td></tr>
+          </tbody></table></div>
+          <p class="muted small">優勝：J1 ${esc(s.champs[0])}／J2 ${esc(s.champs[1])}／J3 ${esc(s.champs[2])}${s.poWin[1] ? `<br>プレーオフ勝者：J2 ${esc(s.poWin[1])}／J3 ${esc(s.poWin[2])}` : ''}</p>
+          <button class="btn primary" data-act="jlNextSeason">第${s.season + 1}シーズンへ</button></section>`;
+    }
+    // 順位表
+    const st = standings(div);
+    const sRows = st.map((r, k) => {
+      const z = jlZone(J, sd, k + 1);
+      return `<tr class="${r.i === div.me ? 'me' : ''}"><td>${k + 1}</td><td class="nm l">${esc(r.t.short)} <span class="muted small">${r.t.hensachi}</span>${z ? ` <span class="badge ${z[0]}">${z[1]}</span>` : ''}</td><td>${r.g}</td><td>${r.w}</td><td>${r.l}</td><td>${r.d}</td><td>${r3(r.pct)}</td><td>${k === 0 ? '-' : r.gb.toFixed(1)}</td><td>${r.rs - r.ra > 0 ? '+' : ''}${r.rs - r.ra}</td></tr>`;
+    }).join('');
+    let po = '';
+    if (J.po && sd > 0) {
+      const m = J.po.m[sd];
+      po = `<section class="card"><h2>${DIVS[sd - 1]}昇格プレーオフ</h2>${poRow(J, sd, m[0][0], '準決勝（3位－6位）')}${poRow(J, sd, m[0][1], '準決勝（4位－5位）')}${m[1] ? poRow(J, sd, m[1][0], '決勝') : '<p class="muted small">決勝は準決勝のあと</p>'}</section>`;
+    }
+    let last = '';
+    if (div.lastRound != null && J.phase === 'season') {
+      last = `<section class="card"><h2>${DIVS[sd]} 第${div.lastRound + 1}節の結果</h2>` + div.rounds[div.lastRound].map(m => {
+        const a = div.teams[m.away], h = div.teams[m.home];
+        const w = m.ra > m.rh ? 0 : m.rh > m.ra ? 1 : -1;
+        return `<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><div class="grow ${w === 0 ? 'hl' : ''}">${esc(a.short)}</div><div class="num head">${m.ra} － ${m.rh}${m.wo ? 'x' : ''}</div><div class="grow ${w === 1 ? 'hl' : ''}" style="text-align:right">${esc(h.short)}</div></div>`;
+      }).join('') + '</section>';
+    }
+    const rk = rankings(div, UI.rankTab);
+    const rkRows = rk.list.length ? rk.list.map((p, k) => `<tr><td>${k + 1}</td><td class="nm l">${esc(p.n)} <span class="muted small">${esc(p.t)}</span></td><td class="hl">${rk.val(p)}</td><td>${rk.sub(p)}</td></tr>`).join('') : `<tr><td colspan="4" class="muted">まだ対象の選手がいません</td></tr>`;
+    const hist = J.history.length ? `<section class="card"><h2>歴代の記録</h2><div class="tbl-wrap"><table class="tbl"><thead><tr><th>季</th><th>J1優勝</th><th>${esc(me.short)}</th></tr></thead><tbody>
+      ${J.history.slice().reverse().map(h => `<tr><td>${h.season}</td><td class="nm l">${esc(h.j1)}</td><td class="l">${DIVS[h.div]} ${h.rank}位 ${h.move === 'up' ? '<span class="ok">↑昇格</span>' : h.move === 'down' ? '<span class="ng">↓降格</span>' : ''}</td></tr>`).join('')}</tbody></table></div></section>` : '';
+    app.innerHTML = `
+      <div class="topbar"><button class="icon-btn" data-act="go" data-v="home" aria-label="トップへ">‹</button><h2>偏差値Jリーグ <span class="muted small">第${J.season}シーズン・各部${J.size}校・効き${HL.EFFECT_LABEL[J.effect]}</span></h2></div>
+      ${top}
+      <section class="card">
+        <div class="tabs">${DIVS.map((nm, d) => `<button class="${sd === d ? 'on' : ''}" data-act="jlDiv" data-v="${d}">${nm}${d === md ? '★' : ''}</button>`).join('')}</div>
+        <h2>${DIVS[sd]} 順位表${sd === md ? '（自分の所属）' : ''}</h2>
+        <div class="tbl-wrap"><table class="tbl"><thead><tr><th>位</th><th>大学</th><th>試</th><th>勝</th><th>敗</th><th>分</th><th>勝率</th><th>差</th><th>得失</th></tr></thead><tbody>${sRows}</tbody></table></div>
+        <p class="muted small" style="margin:6px 0 0">${jlRules(J.size).po ? '昇格＝自動昇格、PO＝昇格プレーオフ（3〜6位）、降格＝下の部へ' : '昇格＝上の部へ、降格＝下の部へ'}</p>
+      </section>
+      ${po}${last}
+      <section class="card"><h2>${DIVS[sd]} 個人成績ランキング</h2>
+        <div class="tabs">${[['avg', '打率'], ['hr', '本塁打'], ['rbi', '打点'], ['era', '防御率']].map(([k, n]) => `<button class="${UI.rankTab === k ? 'on' : ''}" data-act="rankJl" data-v="${k}">${n}</button>`).join('')}</div>
+        ${rk.note ? `<p class="muted small" style="margin:0 0 4px">${rk.note}</p>` : ''}
+        <div class="tbl-wrap"><table class="tbl"><tbody>${rkRows}</tbody></table></div></section>
+      ${hist}`;
+    if (J.phase === 'season') {
+      const mm = myMatch(J.divs[md]);
+      if (mm) fillWinProb(J.divs[md].teams[mm.m.away], J.divs[md].teams[mm.m.home], J.effect);
+    } else if (J.phase === 'playoff') {
+      const p = jlMyPO(J);
+      if (p) fillWinProb(J.divs[p.d].teams[p.x.away], J.divs[p.d].teams[p.x.home], J.effect, true);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
   // 大学データ（検索・偏差値の書き換え）
   // ---------------------------------------------------------------------------
   function renderDB() {
@@ -1095,9 +1429,9 @@
       case 'side': st.side = +v; saveSettings(); render(); break;
       case 'pick': {
         const tgt = el.dataset.target;
-        if (tgt === 'my') openPicker('自分の大学をえらぶ', u => { st.my = u.name; st.leagueOpp = st.leagueOpp.filter(n => n !== u.name); st.cupOpp = st.cupOpp.filter(n => n !== u.name); if (st.opp === u.name) st.opp = st.my === '早稲田大学' ? '慶應義塾大学' : '早稲田大学'; });
+        if (tgt === 'my') openPicker('自分の大学をえらぶ', u => { st.my = u.name; st.leagueOpp = st.leagueOpp.filter(n => n !== u.name); st.cupOpp = st.cupOpp.filter(n => n !== u.name); st.jlTeams = st.jlTeams.filter(n => n !== u.name); if (st.opp === u.name) st.opp = st.my === '早稲田大学' ? '慶應義塾大学' : '早稲田大学'; });
         else if (tgt === 'opp') openPicker('対戦相手をえらぶ', u => { st.opp = u.name; }, [st.my]);
-        else openPicker('リーグに加える大学', u => { if (!st.leagueOpp.includes(u.name) && st.leagueOpp.length < 7) st.leagueOpp.push(u.name); }, [st.my].concat(st.leagueOpp));
+        else openPicker('リーグに加える大学', u => { if (!st.leagueOpp.includes(u.name) && st.leagueOpp.length < 19) st.leagueOpp.push(u.name); return 19 - st.leagueOpp.length; }, [st.my].concat(st.leagueOpp), true);
         break;
       }
       case 'pickUni': {
@@ -1105,8 +1439,8 @@
         if (P.multi && u && P.onPick) {
           // 続けて何校も選べる（W杯の参加校えらび）
           const more = P.onPick(u); P.exclude.add(u.name); saveSettings(); render();
-          if (more === false) { closePicker(); toast('32校そろいました'); }
-          else { $('#pickerTitle').textContent = `${P.title}（あと${31 - st.cupOpp.length}校）`; renderPickerList(); toast(`${u.name} を追加`); }
+          if (!(more > 0)) { closePicker(); toast('そろいました'); }
+          else { $('#pickerTitle').textContent = `${P.title}（あと${more}校まで）`; renderPickerList(); toast(`${u.name} を追加`); }
           break;
         }
         closePicker();
@@ -1115,27 +1449,18 @@
       }
       case 'closePicker': closePicker(); break;
       case 'rmLeague': st.leagueOpp = st.leagueOpp.filter(n => n !== el.dataset.name); saveSettings(); render(); break;
-      case 'autoLeague': {
-        const my = uni(st.my);
-        const near = S.unis.filter(u => u.name !== my.name).sort((a, b) => Math.abs(a.hensachi - my.hensachi) - Math.abs(b.hensachi - my.hensachi));
-        const pool = near.slice(0, 60);
-        const pick = [];
-        const lo = S.unis.filter(u => u.hensachi <= my.hensachi - 8 && u.name !== my.name), hi = S.unis.filter(u => u.hensachi >= my.hensachi + 6 && u.name !== my.name);
-        const rand = a => a[Math.floor(Math.random() * a.length)];
-        if (hi.length) pick.push(rand(hi).name);
-        if (lo.length) pick.push(rand(lo).name);
-        while (pick.length < 5) { const n = rand(pool).name; if (!pick.includes(n)) pick.push(n); }
-        st.leagueOpp = pick; saveSettings(); render(); break;
-      }
+      case 'autoLeague': st.leagueOpp = []; fillTeams(st.leagueOpp, st.leagueSize - 1, 'near'); saveSettings(); render(); break;
+      case 'leagueClear': st.leagueOpp = []; saveSettings(); render(); break;
+      case 'leagueSize': st.leagueSize = +v; saveSettings(); render(); break;
       case 'startSingle': {
         const my = uni(st.my), opp = uni(st.opp);
         const play = el.dataset.play === '1';
         if (st.side === 1) startGame(opp, my, 1, play); else startGame(my, opp, 0, play);
         break;
       }
-      case 'roster': S.rosterA = el.dataset.a; S.rosterB = el.dataset.b; S.rosterBack = el.dataset.league ? 'league' : el.dataset.cup ? 'cup' : 'home'; S.rosterEffect = el.dataset.league && S.league ? S.league.effect : el.dataset.cup && S.cup ? S.cup.effect : st.effect; go('roster'); break;
+      case 'roster': S.rosterA = el.dataset.a; S.rosterB = el.dataset.b; S.rosterBack = el.dataset.league ? 'league' : el.dataset.cup ? 'cup' : el.dataset.jl ? 'jl' : 'home'; S.rosterEffect = el.dataset.league && S.league ? S.league.effect : el.dataset.cup && S.cup ? S.cup.effect : el.dataset.jl && S.jl ? S.jl.effect : st.effect; go('roster'); break;
       case 'resumeGame': go('game'); break;
-      case 'leaveGame': stopAuto(); saveGame(); go(S.game && S.game.leagueRef ? (S.game.leagueRef.kind === 'cup' ? 'cup' : 'league') : 'home'); break;
+      case 'leaveGame': stopAuto(); saveGame(); go(S.game && S.game.leagueRef ? (S.game.leagueRef.kind || 'league') : 'home'); break;
       case 'next': doStep(); break;
       case 'auto': toggleAuto(); break;
       case 'skip': stopAuto(); HL.simToEnd(S.game, { auto: true }); onGameOver(); break;
@@ -1157,18 +1482,18 @@
       case 'playLeague': {
         const L = S.league, mm = myMatch(L);
         if (!mm) break;
-        if (S.game && S.game.leagueRef && !S.game.over && S.game.leagueRef.round === L.round) { go('game'); break; }
+        if (S.game && S.game.leagueRef && !S.game.leagueRef.kind && !S.game.over && S.game.leagueRef.round === L.round) { go('game'); break; }
         const play = el.dataset.play === '1';
         startGame(L.teams[mm.m.away], L.teams[mm.m.home], mm.m.home === L.me ? 1 : 0, play, { round: L.round, idx: mm.idx }, L.effect);
         break;
       }
-      case 'byeLeague': finishRound(S.league); render(); toast(`第${S.league.round}節の試合を進めました`); break;
+      case 'byeLeague': finishRound(S.league); save(KEY.league, S.league); render(); toast(`第${S.league.round}節の試合を進めました`); break;
       case 'rank': UI.rankTab = v; renderLeague(); break;
       case 'dbMore': UI.dbQuery.limit += 150; renderDB(); break;
       case 'resetOne': delete st.overrides[el.dataset.name]; applyOverrides(); saveSettings(); S.wpCache = {}; renderDB(); break;
       case 'resetAll': if (confirm('書き換えた偏差値をすべて元に戻します。')) { st.overrides = {}; applyOverrides(); saveSettings(); S.wpCache = {}; renderDB(); } break;
       case 'runCalib': runCalib(); break;
-      case 'cupAdd': openPicker('W杯に加える大学', u => { if (!st.cupOpp.includes(u.name) && st.cupOpp.length < 31) st.cupOpp.push(u.name); return st.cupOpp.length < 31; }, [st.my].concat(st.cupOpp), true); break;
+      case 'cupAdd': openPicker('W杯に加える大学', u => { if (!st.cupOpp.includes(u.name) && st.cupOpp.length < 31) st.cupOpp.push(u.name); return 31 - st.cupOpp.length; }, [st.my].concat(st.cupOpp), true); break;
       case 'cupFill': cupFill(el.dataset.v); saveSettings(); render(); break;
       case 'cupClear': st.cupOpp = []; saveSettings(); render(); break;
       case 'rmCup': st.cupOpp = st.cupOpp.filter(n => n !== el.dataset.name); saveSettings(); render(); break;
@@ -1178,6 +1503,23 @@
       case 'cupAll': { let k = 0; while (S.cup.stage < CUP_STAGES.length && k++ < 10) cupAdvance(S.cup); render(); window.scrollTo(0, 0); break; }
       case 'cupTab': UI.cupTab = v; renderCup(); break;
       case 'rankCup': UI.rankTab = v; renderCup(); break;
+      case 'jlSize': st.jlSize = +v; saveSettings(); render(); break;
+      case 'jlStart': st.jlStartJ3 = v === '1'; saveSettings(); render(); break;
+      case 'jlAdd': openPicker('J1〜J3に加える大学', u => { const tot = st.jlSize * 3 - 1; if (!st.jlTeams.includes(u.name) && st.jlTeams.length < tot) st.jlTeams.push(u.name); return tot - st.jlTeams.length; }, [st.my].concat(st.jlTeams), true); break;
+      case 'jlFill': fillTeams(st.jlTeams, st.jlSize * 3 - 1, v); saveSettings(); render(); break;
+      case 'jlClear': st.jlTeams = []; saveSettings(); render(); break;
+      case 'rmJl': st.jlTeams = st.jlTeams.filter(n => n !== el.dataset.name); saveSettings(); render(); break;
+      case 'startJl': startJL(); break;
+      case 'playJl': playJL(el.dataset.play === '1'); break;
+      case 'jlNext': jlAdvanceRound(S.jl); render(); window.scrollTo(0, 0); break;
+      case 'jlSeason': { const J = S.jl; let k = 0; while (J.phase === 'season' && k++ < 60) jlAdvanceRound(J); render(); window.scrollTo(0, 0); break; }
+      case 'jlPo': jlPlayoffAdvance(S.jl); render(); window.scrollTo(0, 0); break;
+      case 'jlNextSeason': jlNextSeason(S.jl); render(); window.scrollTo(0, 0); toast(`第${S.jl.season}シーズン開幕`); break;
+      case 'jlDiv': UI.jlDiv = +v; renderJL(); break;
+      case 'rankJl': UI.rankTab = v; renderJL(); break;
+      case 'dropJl':
+        if (confirm('J1〜J3のリーグを破棄します。よろしいですか？')) { S.jl = null; save(KEY.jl, null); if (S.game && S.game.leagueRef && S.game.leagueRef.kind === 'jl') { S.game = null; save(KEY.game, null); } st.mode = 'jl'; saveSettings(); go('home'); }
+        break;
       case 'dropCup': case 'newCup':
         if (act === 'newCup' || confirm('大会を破棄します。よろしいですか？')) { S.cup = null; save(KEY.cup, null); if (S.game && S.game.leagueRef && S.game.leagueRef.kind === 'cup') { S.game = null; save(KEY.game, null); } st.mode = 'cup'; saveSettings(); go('home'); }
         break;
