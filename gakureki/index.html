@@ -220,14 +220,11 @@ h1,h2,h3{font-family:var(--f-h);font-weight:400;line-height:1.1;margin:0}
 {
 /* ================= データ ================= */
 const CAT={
-  kinder:{l:'幼児教育',bg:'#ffc4d2',fg:'#c2456b',sh:'circle'},
-  elem:{l:'小学校',bg:'#ffdc85',fg:'#b06d12',sh:'shield'},
-  mid:{l:'中学校',bg:'#a8d4ff',fg:'#2a5fae',sh:'shield'},
-  high:{l:'高校',bg:'#9fe3c9',fg:'#1f7a5a',sh:'shield'},
-  voc:{l:'専門・高専・短大',bg:'#ffc79a',fg:'#b2521b',sh:'hex'},
-  univ:{l:'大学',bg:'#d9c2ff',fg:'#5b33a6',sh:'laurel'},
-  grad:{l:'大学院',bg:'#bfc8d6',fg:'#2b3a55',sh:'cap'},
-  world:{l:'海外大学',bg:'#9ee6f0',fg:'#14627a',sh:'crown'},
+  kok:{l:'国立大学',bg:'#cfe0f5',fg:'#2a5fae',sh:'laurel'},
+  pri:{l:'私立大学',bg:'#f5d3dc',fg:'#9b1638',sh:'shield'},
+  pub:{l:'公立大学',bg:'#cdeee0',fg:'#1f7a5a',sh:'hex'},
+  grad:{l:'大学院大学',bg:'#d6dbe6',fg:'#2b3a55',sh:'cap'},
+  dep:{l:'省庁大学校',bg:'#d3d9e3',fg:'#24375c',sh:'circle'},
   ev:{l:'イベント',bg:'#f3e6c8',fg:'#9b1638',sh:'doc'}
 };
 const RAR=['N','R','SR','SSR','UR'];
@@ -235,59 +232,58 @@ const KW={rush:['速攻','出したターンにすぐ攻撃できる'],taunt:['�
   shield:['推薦','最初に受けるダメージを1回だけ無効にする'],grow:['成長','自分のターンの終わりに学力+1']};
 // t:u=学校 s=イベント / c=学費 a=学力 h=単位
 const CARDS=[
- {id:'u1',n:'ひよこ幼稚園',k:'kinder',g:'ひ',t:'u',c:1,a:1,h:2,r:'N',fl:'すべての学歴はここから始まる。'},
- {id:'u2',n:'公文式の神童',k:'kinder',g:'神',t:'u',c:1,a:2,h:1,r:'N',kw:['rush'],fl:'3歳で連立方程式。'},
- {id:'u3',n:'市立けやき小学校',k:'elem',g:'欅',t:'u',c:2,a:2,h:3,r:'N',fl:'給食の揚げパンが強み。'},
- {id:'u4',n:'ルナ学院初等部',k:'elem',g:'月',t:'u',c:2,a:1,h:4,r:'R',kw:['taunt'],fl:'お受験を勝ち抜いた紺ブレザー。'},
- {id:'u5',n:'公立第三中学校',k:'mid',g:'三',t:'u',c:3,a:3,h:3,r:'N',fl:'内申点は日々の積み重ね。'},
- {id:'u6',n:'中高一貫 白鷺学園',k:'mid',g:'鷺',t:'u',c:3,a:2,h:3,r:'R',on:[{e:'draw',n:1}],fl:'高2で全範囲を終わらせる。'},
- {id:'u7',n:'県立商業高校',k:'high',g:'商',t:'u',c:2,a:2,h:2,r:'N',on:[{e:'heal',n:2}],fl:'簿記2級で家計も安心。'},
- {id:'u8',n:'強豪スポーツ高校',k:'high',g:'剛',t:'u',c:4,a:5,h:3,r:'R',kw:['rush'],fl:'推薦枠は全国から。'},
- {id:'u9',n:'進学校 北辰高校',k:'high',g:'辰',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'自称ではない、本物の進学校。'},
- {id:'u10',n:'定時制の苦学生',k:'high',g:'灯',t:'u',c:2,a:1,h:3,r:'N',kw:['grow'],fl:'昼は働き、夜に学ぶ。伸びしろしかない。'},
- {id:'u11',n:'駅前ITカレッジ',k:'voc',g:'電',t:'u',c:3,a:3,h:2,r:'N',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'即戦力を名乗る。'},
- {id:'u12',n:'国立あおば高専',k:'voc',g:'葉',t:'u',c:3,a:2,h:4,r:'R',kw:['grow'],fl:'ロボコンで鍛えた実装力。'},
- {id:'u13',n:'さくら短期大学',k:'voc',g:'桜',t:'u',c:2,a:2,h:2,r:'N',die:[{e:'draw',n:1}],fl:'2年で駆け抜ける。'},
- {id:'u14',n:'通信制の大学',k:'univ',g:'通',t:'u',c:1,a:1,h:1,r:'N',die:[{e:'heal',n:2}],fl:'どこでも教室。'},
- {id:'u15',n:'新設の大学',k:'univ',g:'新',t:'u',c:4,a:4,h:4,r:'N',fl:'歴史はこれから作る。'},
- {id:'u16',n:'生涯学習の大学',k:'univ',g:'生',t:'u',c:3,a:1,h:5,r:'N',kw:['taunt'],fl:'学びに年齢制限はない。'},
- {id:'u23',n:'大学院 修士課程',k:'grad',g:'修',t:'u',c:4,a:3,h:4,r:'R',on:[{e:'buff',a:2,h:2,tg:'aunit'}],fl:'2年で研究者の入口へ。'},
- {id:'u24',n:'大学院 博士課程',k:'grad',g:'博',t:'u',c:6,a:2,h:8,r:'SR',kw:['taunt','grow'],fl:'「あと1年」が5年続く。'},
- {id:'tk1',n:'付属高校',k:'high',g:'付',t:'u',c:1,a:1,h:1,r:'N',tok:1,fl:'系列の大学から出てきた付属校。'},
- /* ---- 実在の大学（強さ・能力はゲーム上の演出） ---- */
- {id:'j01',n:'東京大学',k:'univ',g:'東',col:'#3d8fc6',t:'u',c:8,a:7,h:7,r:'UR',kw:['taunt','shield'],on:[{e:'kill',tg:'eunit'}],fl:'1877年創立。本郷の赤門は加賀藩邸の御守殿門。'},
- {id:'j02',n:'京都大学',k:'univ',g:'京',col:'#14336b',t:'u',c:7,a:6,h:6,r:'SSR',on:[{e:'draw',n:2}],fl:'1897年創立。「自由の学風」を掲げる。'},
- {id:'j03',n:'東京科学大学',k:'univ',g:'科',col:'#1f4e9c',t:'u',c:7,a:5,h:6,r:'SSR',kw:['grow'],on:[{e:'heal',n:4}],fl:'2024年10月、東京工業大学と東京医科歯科大学が統合して誕生。'},
- {id:'j04',n:'早稲田大学',k:'univ',g:'早',col:'#8b1a3a',t:'u',c:6,a:5,h:5,r:'SSR',on:[{e:'dmg',n:3,tg:'eunit'}],fl:'1882年、大隈重信が東京専門学校として創立。'},
- {id:'j05',n:'慶應義塾大学',k:'univ',g:'慶',col:'#0b2b6b',t:'u',c:6,a:4,h:6,r:'SSR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'1858年、福澤諭吉が開いた蘭学塾に始まる。'},
- {id:'j06',n:'大阪大学',k:'univ',g:'阪',col:'#2a5caa',t:'u',c:6,a:5,h:5,r:'SR',on:[{e:'heal',n:4}],fl:'源流は1838年、緒方洪庵が開いた適塾。'},
- {id:'j07',n:'東北大学',k:'univ',g:'東北',col:'#5b2a86',t:'u',c:5,a:4,h:5,r:'SR',on:[{e:'buff',a:2,h:2,tg:'aunit'}],fl:'1913年、「門戸開放」を掲げて初めて女子学生を受け入れた。'},
- {id:'j08',n:'名古屋大学',k:'univ',g:'名',col:'#2f6b3a',t:'u',c:6,a:4,h:6,r:'SR',kw:['grow'],on:[{e:'draw',n:1}],fl:'ノーベル賞受賞者を何人も輩出している。'},
- {id:'j09',n:'北海道大学',k:'univ',g:'北',col:'#1d6b48',t:'u',c:5,a:3,h:6,r:'SR',kw:['grow'],fl:'前身は1876年の札幌農学校。「Boys, be ambitious」。'},
- {id:'j10',n:'九州大学',k:'univ',g:'九',col:'#6b1a2a',t:'u',c:5,a:4,h:5,r:'SR',kw:['taunt'],on:[{e:'heal',n:2}],fl:'1911年創立。九州の旧帝大。'},
- {id:'j11',n:'一橋大学',k:'univ',g:'橋',col:'#8a1c2b',t:'u',c:5,a:4,h:4,r:'SR',on:[{e:'dmg',n:2,tg:'ehero'}],fl:'源流は1875年の商法講習所。商学・経済の名門。'},
- {id:'j12',n:'東京藝術大学',k:'univ',g:'藝',col:'#3a3a3a',t:'u',c:5,a:2,h:6,r:'SR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'音楽と美術の最高峰。入試倍率の高さでも知られる。'},
- {id:'j13',n:'上智大学',k:'univ',g:'智',col:'#7a1b2c',t:'u',c:4,a:3,h:4,r:'SR',on:[{e:'draw',n:1}],fl:'1913年創立。四谷キャンパスは国際色ゆたか。'},
- {id:'j14',n:'国際基督教大学',k:'univ',g:'ICU',col:'#1d3f7a',t:'u',c:4,a:2,h:5,r:'SR',kw:['shield'],on:[{e:'draw',n:1}],fl:'1953年開学。授業の多くが英語で行われる。'},
- {id:'j15',n:'防衛大学校',k:'univ',g:'防',col:'#24375c',t:'u',c:5,a:4,h:5,r:'SR',kw:['taunt','shield'],fl:'学費はかからず、在学中から手当が出る。'},
- {id:'j16',n:'神戸大学',k:'univ',g:'神戸',col:'#1e3f7a',t:'u',c:4,a:4,h:4,r:'R',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'源流は1902年の神戸高等商業学校。'},
- {id:'j17',n:'筑波大学',k:'univ',g:'筑',col:'#5a2b82',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'1973年、東京教育大学を母体に開学。'},
- {id:'j18',n:'明治大学',k:'univ',g:'明',col:'#3b2a6b',t:'u',c:4,a:4,h:3,r:'R',kw:['rush'],fl:'1881年、明治法律学校として創立。'},
- {id:'j19',n:'青山学院大学',k:'univ',g:'青',col:'#1b5a8a',t:'u',c:3,a:3,h:2,r:'R',kw:['rush'],fl:'箱根駅伝の優勝常連校。'},
- {id:'j20',n:'立教大学',k:'univ',g:'教',col:'#5a1f6b',t:'u',c:3,a:2,h:4,r:'R',on:[{e:'heal',n:2}],fl:'1874年、ウィリアムズ主教が築地に開いた私塾に始まる。'},
- {id:'j21',n:'中央大学',k:'univ',g:'中',col:'#1f3f8a',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'1885年、英吉利法律学校として創立。法曹界の名門。'},
- {id:'j22',n:'法政大学',k:'univ',g:'法',col:'#e08a1c',t:'u',c:3,a:3,h:3,r:'R',die:[{e:'draw',n:1}],fl:'1880年の東京法学社に始まる。'},
- {id:'j23',n:'同志社大学',k:'univ',g:'同',col:'#5b2a6e',t:'u',c:4,a:3,h:5,r:'R',on:[{e:'heal',n:3}],fl:'1875年、新島襄が創立。'},
- {id:'j24',n:'立命館大学',k:'univ',g:'命',col:'#8b1a2e',t:'u',c:4,a:4,h:3,r:'R',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'1869年、西園寺公望の私塾「立命館」に始まる。'},
- {id:'j25',n:'関西大学',k:'univ',g:'関',col:'#2a3f7a',t:'u',c:3,a:3,h:3,r:'R',die:[{e:'heal',n:2}],fl:'1886年、関西法律学校として創立。'},
- {id:'j26',n:'関西学院大学',k:'univ',g:'関学',col:'#2a4f8a',t:'u',c:4,a:2,h:5,r:'R',on:[{e:'buff',a:1,h:2,tg:'aunit'}],fl:'スクールモットーは「Mastery for Service」。'},
- {id:'j27',n:'日本大学',k:'univ',g:'日',col:'#b0182a',t:'u',c:5,a:4,h:4,r:'R',on:[{e:'summon',id:'tk1',n:1}],fl:'学生数は国内最大規模。付属校も数多い。'},
- {id:'j28',n:'近畿大学',k:'univ',g:'近',col:'#1a3f8a',t:'u',c:4,a:3,h:4,r:'R',kw:['grow'],fl:'2002年、クロマグロの完全養殖に世界で初めて成功。'},
- {id:'w01',n:'ハーバード大学',k:'world',g:'H',col:'#a51c30',t:'u',c:9,a:8,h:8,r:'UR',kw:['rush','shield'],fl:'1636年創立、アメリカ最古の高等教育機関。'},
- {id:'w02',n:'オックスフォード大学',k:'world',g:'Ox',col:'#002147',t:'u',c:8,a:6,h:8,r:'UR',on:[{e:'buff',a:1,h:1,tg:'others'},{e:'draw',n:1}],fl:'英語圏最古の大学。11世紀末には教育が行われていた。'},
- {id:'w03',n:'マサチューセッツ工科大学',k:'world',g:'MIT',col:'#8a1538',t:'u',c:7,a:5,h:5,r:'SSR',on:[{e:'dmg',n:2,tg:'eall'}],fl:'工学の聖地。学生のいたずら「ハック」も名物。'},
- {id:'w04',n:'スタンフォード大学',k:'world',g:'S',col:'#8c1515',t:'u',c:7,a:6,h:5,r:'SSR',kw:['rush'],on:[{e:'draw',n:1}],fl:'シリコンバレーの中心にある。'},
- {id:'w05',n:'ケンブリッジ大学',k:'world',g:'Cam',col:'#3f7f6c',t:'u',c:7,a:5,h:7,r:'SSR',kw:['taunt'],on:[{e:'draw',n:1}],fl:'1209年、オックスフォードを離れた学者たちが創った。'},
+ {id:'u1',n:'東洋大学',k:'pri',g:'洋',col:'#1d6b48',t:'u',c:1,a:1,h:2,r:'N',fl:'1887年、井上円了が開いた私立哲学館に始まる。'},
+ {id:'u2',n:'日本体育大学',k:'pri',g:'体',col:'#1f4e9c',t:'u',c:1,a:2,h:1,r:'N',kw:['rush'],fl:'1891年の体操練習所に始まる。'},
+ {id:'u3',n:'駒澤大学',k:'pri',g:'駒',col:'#5b2a6e',t:'u',c:2,a:2,h:3,r:'N',fl:'源流は1592年、曹洞宗の学寮。'},
+ {id:'u4',n:'学習院大学',k:'pri',g:'習',col:'#1d3f7a',t:'u',c:2,a:1,h:4,r:'R',kw:['taunt'],fl:'源流は1847年、京都に開かれた学習所。'},
+ {id:'u5',n:'専修大学',k:'pri',g:'専',col:'#2a6b3a',t:'u',c:3,a:3,h:3,r:'N',fl:'1880年創立。日本語で経済学・法律学を教えた草分け。'},
+ {id:'u6',n:'東京外国語大学',k:'kok',g:'外',col:'#2a5caa',t:'u',c:3,a:2,h:3,r:'R',on:[{e:'draw',n:1}],fl:'1873年の東京外国語学校に始まる。'},
+ {id:'u7',n:'東海大学',k:'pri',g:'海',col:'#1b5a8a',t:'u',c:2,a:2,h:2,r:'N',on:[{e:'heal',n:2}],fl:'1942年、松前重義が創立。'},
+ {id:'u8',n:'帝京大学',k:'pri',g:'帝',col:'#8b1a2e',t:'u',c:4,a:5,h:3,r:'R',kw:['rush'],fl:'ラグビーの大学選手権で9連覇を達成。'},
+ {id:'u9',n:'東京理科大学',k:'pri',g:'理',col:'#3a3a6b',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'1881年、東京物理学講習所として創立。'},
+ {id:'u10',n:'東京農業大学',k:'pri',g:'農',col:'#2f6b3a',t:'u',c:2,a:1,h:3,r:'N',kw:['grow'],fl:'1891年、榎本武揚が開いた育英黌農業科に始まる。'},
+ {id:'u11',n:'電気通信大学',k:'kok',g:'電',col:'#1f4e9c',t:'u',c:3,a:3,h:2,r:'N',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'1918年の無線電信講習所に始まる。'},
+ {id:'u12',n:'龍谷大学',k:'pri',g:'龍',col:'#6b1a2a',t:'u',c:3,a:2,h:4,r:'R',kw:['grow'],fl:'1639年、西本願寺の学寮に始まる。'},
+ {id:'u13',n:'国士舘大学',k:'pri',g:'国',col:'#7a1b2c',t:'u',c:2,a:2,h:2,r:'N',die:[{e:'draw',n:1}],fl:'1917年、私塾「国士舘」として創立。'},
+ {id:'u14',n:'放送大学',k:'pri',g:'放',col:'#2a4f8a',t:'u',c:1,a:1,h:1,r:'N',die:[{e:'heal',n:2}],fl:'テレビ・ラジオ・インターネットで学べる。'},
+ {id:'u15',n:'京都産業大学',k:'pri',g:'産',col:'#14336b',t:'u',c:4,a:4,h:4,r:'N',fl:'1965年、天文学者の荒木俊馬が創立。'},
+ {id:'u16',n:'大東文化大学',k:'pri',g:'東文',col:'#1e3f7a',t:'u',c:3,a:1,h:5,r:'N',kw:['taunt'],fl:'1923年、大東文化学院として創立。'},
+ {id:'u23',n:'総合研究大学院大学',k:'grad',g:'総研',t:'u',c:4,a:3,h:4,r:'R',on:[{e:'buff',a:2,h:2,tg:'aunit'}],fl:'1988年創立。学部を持たない大学院大学。'},
+ {id:'u24',n:'沖縄科学技術大学院大学',k:'grad',g:'OIST',t:'u',c:6,a:2,h:8,r:'SR',kw:['taunt','grow'],fl:'2011年開学。教育と研究はすべて英語で行われる。'},
+ {id:'j01',n:'東京大学',k:'kok',g:'東',col:'#3d8fc6',t:'u',c:8,a:7,h:7,r:'UR',kw:['taunt','shield'],on:[{e:'kill',tg:'eunit'}],fl:'1877年創立。本郷の赤門は加賀藩邸の御守殿門。'},
+ {id:'j02',n:'京都大学',k:'kok',g:'京',col:'#14336b',t:'u',c:7,a:6,h:7,r:'UR',kw:['shield'],on:[{e:'draw',n:2}],fl:'1897年創立。「自由の学風」を掲げる。'},
+ {id:'j03',n:'東京科学大学',k:'kok',g:'科',col:'#1f4e9c',t:'u',c:7,a:5,h:6,r:'SSR',kw:['grow'],on:[{e:'heal',n:4}],fl:'2024年10月、東京工業大学と東京医科歯科大学が統合して誕生。'},
+ {id:'j04',n:'早稲田大学',k:'pri',g:'早',col:'#8b1a3a',t:'u',c:6,a:5,h:5,r:'SSR',on:[{e:'dmg',n:3,tg:'eunit'}],fl:'1882年、大隈重信が東京専門学校として創立。'},
+ {id:'j05',n:'慶應義塾大学',k:'pri',g:'慶',col:'#0b2b6b',t:'u',c:6,a:4,h:6,r:'SSR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'1858年、福澤諭吉が開いた蘭学塾に始まる。'},
+ {id:'j06',n:'大阪大学',k:'kok',g:'阪',col:'#2a5caa',t:'u',c:6,a:5,h:5,r:'SSR',on:[{e:'heal',n:4},{e:'dmg',n:2,tg:'eall'}],fl:'源流は1838年、緒方洪庵が開いた適塾。'},
+ {id:'j07',n:'東北大学',k:'kok',g:'東北',col:'#5b2a86',t:'u',c:5,a:4,h:5,r:'SR',on:[{e:'buff',a:2,h:2,tg:'aunit'}],fl:'1913年、「門戸開放」を掲げて初めて女子学生を受け入れた。'},
+ {id:'j08',n:'名古屋大学',k:'kok',g:'名',col:'#2f6b3a',t:'u',c:6,a:4,h:6,r:'SR',kw:['grow'],on:[{e:'draw',n:1}],fl:'ノーベル賞受賞者を何人も輩出している。'},
+ {id:'j09',n:'北海道大学',k:'kok',g:'北',col:'#1d6b48',t:'u',c:5,a:3,h:6,r:'SR',kw:['grow'],fl:'前身は1876年の札幌農学校。「Boys, be ambitious」。'},
+ {id:'j10',n:'九州大学',k:'kok',g:'九',col:'#6b1a2a',t:'u',c:5,a:4,h:5,r:'SR',kw:['taunt'],on:[{e:'heal',n:2}],fl:'1911年創立。九州の旧帝大。'},
+ {id:'j11',n:'一橋大学',k:'kok',g:'橋',col:'#8a1c2b',t:'u',c:5,a:4,h:4,r:'SR',on:[{e:'dmg',n:2,tg:'ehero'}],fl:'源流は1875年の商法講習所。商学・経済の名門。'},
+ {id:'j12',n:'東京藝術大学',k:'kok',g:'藝',col:'#3a3a3a',t:'u',c:5,a:2,h:6,r:'SR',on:[{e:'buff',a:1,h:1,tg:'others'}],fl:'音楽と美術の最高峰。入試倍率の高さでも知られる。'},
+ {id:'j13',n:'上智大学',k:'pri',g:'智',col:'#7a1b2c',t:'u',c:4,a:3,h:4,r:'SR',on:[{e:'draw',n:1}],fl:'1913年創立。四谷キャンパスは国際色ゆたか。'},
+ {id:'j14',n:'国際基督教大学',k:'pri',g:'ICU',col:'#1d3f7a',t:'u',c:4,a:2,h:5,r:'SR',kw:['shield'],on:[{e:'draw',n:1}],fl:'1953年開学。授業の多くが英語で行われる。'},
+ {id:'j15',n:'防衛大学校',k:'dep',g:'防',col:'#24375c',t:'u',c:5,a:4,h:5,r:'SR',kw:['taunt','shield'],fl:'学費はかからず、在学中から手当が出る。'},
+ {id:'j16',n:'神戸大学',k:'kok',g:'神戸',col:'#1e3f7a',t:'u',c:4,a:4,h:4,r:'R',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'源流は1902年の神戸高等商業学校。'},
+ {id:'j17',n:'筑波大学',k:'kok',g:'筑',col:'#5a2b82',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'1973年、東京教育大学を母体に開学。'},
+ {id:'j18',n:'明治大学',k:'pri',g:'明',col:'#3b2a6b',t:'u',c:4,a:4,h:3,r:'R',kw:['rush'],fl:'1881年、明治法律学校として創立。'},
+ {id:'j19',n:'青山学院大学',k:'pri',g:'青',col:'#1b5a8a',t:'u',c:3,a:3,h:2,r:'R',kw:['rush'],fl:'箱根駅伝の優勝常連校。'},
+ {id:'j20',n:'立教大学',k:'pri',g:'教',col:'#5a1f6b',t:'u',c:3,a:2,h:4,r:'R',on:[{e:'heal',n:2}],fl:'1874年、ウィリアムズ主教が築地に開いた私塾に始まる。'},
+ {id:'j21',n:'中央大学',k:'pri',g:'中',col:'#1f3f8a',t:'u',c:4,a:3,h:5,r:'R',kw:['taunt'],fl:'1885年、英吉利法律学校として創立。法曹界の名門。'},
+ {id:'j22',n:'法政大学',k:'pri',g:'法',col:'#e08a1c',t:'u',c:3,a:3,h:3,r:'R',die:[{e:'draw',n:1}],fl:'1880年の東京法学社に始まる。'},
+ {id:'j23',n:'同志社大学',k:'pri',g:'同',col:'#5b2a6e',t:'u',c:4,a:3,h:5,r:'R',on:[{e:'heal',n:3}],fl:'1875年、新島襄が創立。'},
+ {id:'j24',n:'立命館大学',k:'pri',g:'命',col:'#8b1a2e',t:'u',c:4,a:4,h:3,r:'R',on:[{e:'dmg',n:1,tg:'eunit'}],fl:'1869年、西園寺公望の私塾「立命館」に始まる。'},
+ {id:'j25',n:'関西大学',k:'pri',g:'関',col:'#2a3f7a',t:'u',c:3,a:3,h:3,r:'R',die:[{e:'heal',n:2}],fl:'1886年、関西法律学校として創立。'},
+ {id:'j26',n:'関西学院大学',k:'pri',g:'関学',col:'#2a4f8a',t:'u',c:4,a:2,h:5,r:'R',on:[{e:'buff',a:1,h:2,tg:'aunit'}],fl:'スクールモットーは「Mastery for Service」。'},
+ {id:'j27',n:'日本大学',k:'pri',g:'日',col:'#b0182a',t:'u',c:5,a:4,h:5,r:'R',kw:['taunt'],die:[{e:'draw',n:1}],fl:'学生数は国内最大規模。付属校も数多い。'},
+ {id:'j28',n:'近畿大学',k:'pri',g:'近',col:'#1a3f8a',t:'u',c:4,a:3,h:4,r:'R',kw:['grow'],fl:'2002年、クロマグロの完全養殖に世界で初めて成功。'},
+ {id:'j29',n:'大阪公立大学',k:'pub',g:'公',col:'#1f6b8a',t:'u',c:5,a:4,h:5,r:'R',on:[{e:'draw',n:1}],fl:'2022年、大阪市立大学と大阪府立大学が統合して誕生。'},
+ {id:'j30',n:'東京都立大学',k:'pub',g:'都',col:'#1f7a5a',t:'u',c:4,a:3,h:4,r:'R',on:[{e:'heal',n:2}],fl:'2020年、首都大学東京から名前が戻った。'},
+ {id:'j31',n:'順天堂大学',k:'pri',g:'順',col:'#2a5caa',t:'u',c:3,a:2,h:4,r:'R',on:[{e:'heal',n:3}],fl:'1838年、佐藤泰然が開いた蘭方医学塾に始まる。'},
+ {id:'j32',n:'津田塾大学',k:'pri',g:'津',col:'#5b2a6e',t:'u',c:3,a:2,h:3,r:'R',on:[{e:'draw',n:1}],fl:'1900年、津田梅子が女子英学塾として創立。'},
+ {id:'j33',n:'お茶の水女子大学',k:'kok',g:'茶',col:'#6b2a4a',t:'u',c:4,a:3,h:4,r:'R',on:[{e:'buff',a:1,h:1,tg:'aunit'}],fl:'1875年の東京女子師範学校に始まる。'},
+ {id:'j34',n:'明治学院大学',k:'pri',g:'学院',col:'#3b2a6b',t:'u',c:3,a:3,h:3,r:'N',fl:'1863年、ヘボン博士が開いたヘボン塾に始まる。'},
  {id:'s1',n:'一夜漬け',k:'ev',g:'夜',t:'s',c:0,r:'N',on:[{e:'draw',n:1},{e:'self',n:1}],fl:'朝にはもう忘れている。'},
  {id:'s2',n:'赤本',k:'ev',g:'赤',t:'s',c:2,r:'N',on:[{e:'draw',n:2}],fl:'過去は繰り返す。'},
  {id:'s3',n:'模試A判定',k:'ev',g:'Ａ',t:'s',c:1,r:'N',on:[{e:'buff',a:2,h:1,tg:'aunit'}],fl:'本番とは別物。'},
@@ -310,9 +306,9 @@ const xn=(o)=>Object.entries(o).flatMap(([id,n])=>Array(n).fill(id));
 const STARTER=xn({u1:2,u2:2,u3:2,u5:2,u7:2,u10:2,u11:2,u15:2,s2:2,s4:2});
 const RIVALS=[
  {n:'ゆるふわ短大生 ミナミ',av:'南',lv:1,rew:100,txt:'のんびり屋。ふつうのカードが中心。まずはここから。',deck:xn({u1:2,u2:2,u3:2,u5:2,u7:2,u11:2,u13:2,u15:2,s2:2,s4:2})},
- {n:'受験の鬼 鬼頭先生',av:'鬼',lv:2,rew:150,txt:'MARCHと名門高校で守りを固める堅実派。',deck:xn({u2:2,u4:2,u6:2,j18:2,u9:2,u12:2,j21:2,u23:1,s3:2,s4:1,s6:1,s9:1})},
+ {n:'受験の鬼 鬼頭先生',av:'鬼',lv:2,rew:150,txt:'明治・中央と理科大で守りを固める堅実派。',deck:xn({u2:2,u4:2,u6:2,j18:2,u9:2,u12:2,j21:2,u23:1,s3:2,s4:1,s6:1,s9:1})},
  {n:'旧帝大の総長 赤門先生',av:'赤',lv:3,rew:200,txt:'東大・京大・早慶を率いる最難関。学歴フィルターに注意。',deck:xn({u4:2,u6:2,u12:2,j04:1,j05:1,j02:1,j01:1,j06:1,j08:1,j07:2,s4:2,s11:1,s12:2,s13:1})},
- {n:'留学帰りのエマ',av:'Ｅ',lv:4,rew:250,txt:'ハーバードにオックスフォード。世界の名門で押し切る裏ボス。',deck:xn({u2:2,u8:2,j19:2,j13:2,j14:2,w03:1,w04:1,w05:1,w01:1,w02:1,s5:1,s7:2,s8:2})}
+ {n:'早慶W合格の天才 レイ',av:'令',lv:4,rew:250,txt:'早稲田も慶應も東大も京大も。最高峰の大学で押し切る裏ボス。',deck:xn({u2:2,u8:2,j19:2,j13:2,j14:2,j04:1,j05:1,j03:1,j06:1,j02:1,s5:1,s7:2,s8:2})}
 ];
 const MAXCOPY=c=>C[c].r==='UR'?1:2;
 
@@ -341,11 +337,11 @@ function crestShape(sh,fg){
 function art(c){
   const k0=CAT[c.k],ev=c.t==='s';
   const k=c.col?{...k0,fg:c.col,bg:`color-mix(in srgb,${c.col} 22%,#fff)`}:k0;
-  const gy=c.k==='cap'||k.sh==='cap'?51:k.sh==='crown'?55:k.sh==='doc'?50:47;
+  const gy=k.sh==='cap'?51:k.sh==='crown'?55:k.sh==='doc'?50:47;
   const gc=ev?k.fg:'#fff';
   let bld='';
   if(!ev){
-    const tower=['univ','grad','world'].includes(c.k);
+    const tower=true;
     let w='';for(let i=0;i<7;i++)for(let j=0;j<2;j++)w+=`<rect x="${8+i*12.6}" y="${84+j*7}" width="4" height="4" fill="#fff" opacity=".55"/>`;
     bld=`<path d="M0 80 L100 80 L100 100 L0 100 Z" fill="${k.fg}" opacity=".55"/>${tower?`<path d="M42 80 L42 66 L50 60 L58 66 L58 80 Z" fill="${k.fg}" opacity=".7"/><circle cx="50" cy="70" r="3" fill="#fff" opacity=".7"/>`:''}${w}`;
   }else{
@@ -401,10 +397,10 @@ function top(title){return `<div class="top"><button class="btn" data-go="home">
 app.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go)});
 
 function home(){
-  const show=['w01','j02','j01'].map(id=>C[id]);
+  const show=['j04','j02','j01'].map(id=>C[id]);
   app.innerHTML=`<div class="wrap"><div class="home"><div>
 <h1 class="logo">学歴トレカ<small>名門バトル</small></h1>
-<p class="lead">幼稚園から東大・京大・早慶、ハーバードまで、学校がカードになった。学費をやりくりして学校を送り出し、相手の人生ポイントを0にしたら勝ち。勝ってコインを集め、パックで東京大学を引き当てよう。</p>
+<p class="lead">東大・京大・早慶からMARCH・関関同立まで、日本の大学がカードになった。学費をやりくりして学校を送り出し、相手の人生ポイントを0にしたら勝ち。勝ってコインを集め、パックで東京大学を引き当てよう。</p>
 <div class="stats">${coinHTML()}<span class="coin">図鑑 ${owned()}/${COLL.length}</span><span class="coin">${S.win}勝 ${S.lose}敗</span></div>
 <div class="menu">
 <button class="btn gold" data-go="rivals">対戦する <span>相手を選ぶ</span></button>
@@ -426,7 +422,7 @@ ${Object.values(KW).map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}
 <dt>登場時</dt><dd>出したときに発動。</dd><dt>卒業時</dt><dd>退場したときに発動。</dd></dl>
 <p class="note">デッキは20枚（同じカード2枚まで、URは1枚）。山札がなくなると引くたびにダメージ。盤面は5体まで、手札は8枚まで。</p>
 <p class="note">遊び方：手札をタップ →「出す」。緑に光る味方をタップ → 攻撃先をタップ。</p>
-<p class="note">大学カードは実在の大学です（校章ではなく、漢字一字のオリジナル紋章）。強さや能力はゲーム上の演出で、各大学の評価ではありません。フレーバーテキストは創立年などの公開情報です。幼稚園〜高校・専門学校などは架空です。</p>
+<p class="note">学校カードはすべて実在する日本の大学（防衛大学校を含む）です。紋章は校章ではなく漢字のオリジナル。強さや能力はゲーム上の演出で、各大学の評価ではありません。フレーバーテキストは創立年などの公開情報です。</p>
 <div class="row"><button class="btn gold" data-close>わかった</button></div>`);
 }
 function dialog(html,cls='',stay){
